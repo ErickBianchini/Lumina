@@ -1,0 +1,8 @@
+{
+  "name": "Lumina Finance",
+  "description": "A high-fidelity personal finance tracker replicating the Lovable UI experience. Features transaction tracking, monthly activity views, category filtering, and AI-powered financial insights using Google Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
