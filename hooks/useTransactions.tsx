@@ -85,9 +85,18 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
 
   const handleAddTransaction = (t: Omit<Transaction, 'id'>) => {
     const baseId = crypto.randomUUID();
+    
+    let baseDescription = t.description;
+    const isInstallment = t.type === TransactionType.CREDIT_CARD_EXPENSE && t.recurrence === 'monthly' && t.recurrenceCount && t.recurrenceCount > 1;
+    
+    if (isInstallment) {
+      baseDescription = `${t.description} (1/${t.recurrenceCount})`;
+    }
+
     const newTransaction: Transaction = { 
       ...t, 
       id: baseId,
+      description: baseDescription,
       recurrenceId: t.recurrence && t.recurrence !== 'none' ? baseId : undefined
     };
     
@@ -116,9 +125,15 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
            nextInvoiceMonth = format(invDate, 'yyyy-MM');
         }
 
+        let occDescription = t.description;
+        if (isInstallment) {
+          occDescription = `${t.description} (${i + 1}/${t.recurrenceCount})`;
+        }
+
         generatedTransactions.push({
           ...t,
           id: crypto.randomUUID(),
+          description: occDescription,
           date: format(nextDate, 'yyyy-MM-dd'),
           recurrenceId: baseId,
           invoiceMonth: nextInvoiceMonth,

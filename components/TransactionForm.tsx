@@ -80,6 +80,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
   const [accountSearch, setAccountSearch] = useState('');
   const [showInvoicePicker, setShowInvoicePicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showInstallmentPicker, setShowInstallmentPicker] = useState(false);
   const [currentMonthDate, setCurrentMonthDate] = useState(new Date());
 
   const invoiceMonths = generateInvoiceMonths();
@@ -123,9 +124,17 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
     if (currentType === TransactionType.CREDIT_CARD_EXPENSE && !creditCardId) return;
 
     const numAmount = parseFloat(amount.replace(',', '.'));
+    
+    let finalAmount = numAmount;
+    let finalRecurrence = recurrence;
+
+    if (currentType === TransactionType.CREDIT_CARD_EXPENSE && recurrence === 'installments') {
+      finalAmount = numAmount / recurrenceCount;
+      finalRecurrence = 'monthly';
+    }
 
     const transactionData: Omit<Transaction, 'id'> = {
-      amount: numAmount,
+      amount: finalAmount,
       description,
       category,
       tag,
@@ -135,7 +144,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
       accountId: currentType === TransactionType.CREDIT_CARD_EXPENSE ? undefined : accountId,
       creditCardId: currentType === TransactionType.CREDIT_CARD_EXPENSE ? creditCardId : undefined,
       invoiceMonth: currentType === TransactionType.CREDIT_CARD_EXPENSE ? invoiceMonth : undefined,
-      recurrence,
+      recurrence: finalRecurrence,
       recurrenceCount,
       isPaid
     };
@@ -158,11 +167,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
       // Apply new impact
       if (isPaid) {
         if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-          updateCreditCardValue(creditCardId, numAmount);
+          updateCreditCardValue(creditCardId, finalAmount);
         } else {
           const newAmount = currentType === TransactionType.INCOME 
-            ? numAmount 
-            : -numAmount; 
+            ? finalAmount 
+            : -finalAmount; 
           
           updateAccountBalance(accountId, newAmount);
         }
@@ -174,11 +183,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
       // Apply new impact
       if (isPaid) {
         if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-          updateCreditCardValue(creditCardId, numAmount);
+          updateCreditCardValue(creditCardId, finalAmount);
         } else {
           const impactAmount = currentType === TransactionType.INCOME 
-            ? numAmount 
-            : -numAmount; 
+            ? finalAmount 
+            : -finalAmount; 
     
           updateAccountBalance(accountId, impactAmount);
         }
@@ -411,7 +420,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
           </div>
 
           {/* Recurrence (Only for new transactions) */}
-          {!editTransaction && (
+          {!editTransaction && currentType !== TransactionType.CREDIT_CARD_EXPENSE && (
             <div className="pb-3 border-b border-gray-200 dark:border-gray-800 relative">
               <label className="text-xs font-semibold text-gray-500 dark:text-text-secondary-dark tracking-wider mb-2 uppercase flex items-center gap-1.5"> <RefreshCw size={14} /> Repetir</label>
               <button
@@ -433,30 +442,52 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
             </div>
           )}
 
-          {/* Is Paid Toggle */}
-          <div className="py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
-            <div className="flex items-center gap-4 text-gray-500 dark:text-text-secondary-dark">
-              <CheckCircle size={24} className={isPaid ? 'text-text-primary dark:text-text-primary-dark' : ''} />
-              <span className={`text-lg sm:text-xl ${isPaid ? 'text-text-primary dark:text-text-primary-dark' : ''}`}>
-                {isPaid 
-                  ? (currentType === TransactionType.INCOME ? 'Recebido' : 'Pago') 
-                  : (currentType === TransactionType.INCOME ? 'Não recebido' : 'Não pago')}
-              </span>
+          {!editTransaction && currentType === TransactionType.CREDIT_CARD_EXPENSE && (
+            <div className="pb-3 border-b border-gray-200 dark:border-gray-800 relative">
+              <label className="text-xs font-semibold text-gray-500 dark:text-text-secondary-dark tracking-wider mb-2 uppercase flex items-center gap-1.5"> <Copy size={14} /> Parcelado</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInstallmentPicker(true);
+                }}
+                className="w-full bg-transparent text-left flex items-center justify-between focus:outline-none"
+              >
+                <span className={`text-lg sm:text-xl ${recurrence === 'installments' ? 'text-text-primary dark:text-text-primary-dark' : 'text-gray-400 dark:text-text-secondary-dark'}`}>
+                  {recurrence === 'installments' 
+                    ? `${recurrenceCount}x de ${Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(parseFloat(amount.replace(',', '.') || '0') / recurrenceCount)}` 
+                    : 'Não parcelar'}
+                </span>
+                <ChevronLeft size={20} className="rotate-180 text-gray-400 absolute right-0" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsPaid(!isPaid)}
-              className={`w-14 h-7 flex-shrink-0 rounded-full relative transition-colors focus:outline-none ${
-                isPaid ? getSubmitColor() : 'bg-gray-300 dark:bg-gray-700'
-              }`}
-            >
-              <div 
-                className={`absolute top-1 left-1 bg-white w-5 h-5 rounded-full transition-transform shadow-sm ${
-                  isPaid ? 'translate-x-7' : 'translate-x-0'
+          )}
+
+          {/* Is Paid Toggle */}
+          {currentType !== TransactionType.CREDIT_CARD_EXPENSE && (
+            <div className="py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+              <div className="flex items-center gap-4 text-gray-500 dark:text-text-secondary-dark">
+                <CheckCircle size={24} className={isPaid ? 'text-text-primary dark:text-text-primary-dark' : ''} />
+                <span className={`text-lg sm:text-xl ${isPaid ? 'text-text-primary dark:text-text-primary-dark' : ''}`}>
+                  {isPaid 
+                    ? (currentType === TransactionType.INCOME ? 'Recebido' : 'Pago') 
+                    : (currentType === TransactionType.INCOME ? 'Não recebido' : 'Não pago')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPaid(!isPaid)}
+                className={`w-14 h-7 flex-shrink-0 rounded-full relative transition-colors focus:outline-none ${
+                  isPaid ? getSubmitColor() : 'bg-gray-300 dark:bg-gray-700'
                 }`}
-              />
-            </button>
-          </div>
+              >
+                <div 
+                  className={`absolute top-1 left-1 bg-white w-5 h-5 rounded-full transition-transform shadow-sm ${
+                    isPaid ? 'translate-x-7' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
 
           {/* Notes (Optional) */}
           <div className="pb-2 border-b border-gray-200 dark:border-gray-800">
@@ -549,6 +580,71 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
                   className="w-full py-3 text-red-400 font-medium text-base hover:bg-white/5 rounded-xl transition-colors"
                 >
                   Não repetir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Installment Picker Bottom Sheet */}
+      {showInstallmentPicker && (
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+            <div className="p-6">
+              <h2 className="text-lg font-medium text-text-primary dark:text-white mb-6 flex items-center gap-2"> <Copy size={20} className="text-gray-400" /> Como sua transação se repete?</h2>
+              
+              <div className="flex flex-col">
+                <div className="flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800">
+                  <div className="flex items-center gap-4 text-text-secondary dark:text-gray-300">
+                    <Copy size={20} />
+                    <span className="text-base">Número de vezes</span>
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto max-h-[40vh] mt-2">
+                   {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
+                     const val = parseFloat(amount.replace(',', '.') || '0') / n;
+                     return (
+                       <button
+                         key={n}
+                         onClick={() => {
+                           setRecurrence('installments');
+                           setRecurrenceCount(n);
+                           // don't auto close if we want them to click "CONCLUÍDO", or auto close. 
+                           // In the screenshot, they click a radio button, then click "CONCLUÍDO".
+                           // Let's implement that by just keeping the state in recurrenceCount/recurrence.
+                         }}
+                         className="w-full flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
+                       >
+                         <span className="text-lg text-text-primary dark:text-white">{n}x de {Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)}</span>
+                         <div className={`w-6 h-6 rounded-full flex items-center justify-center ${recurrenceCount === n && recurrence === 'installments' ? 'bg-primary' : 'bg-transparent border border-gray-400'}`}>
+                           {recurrenceCount === n && recurrence === 'installments' && <Check size={16} className="text-white" />}
+                         </div>
+                       </button>
+                     );
+                   })}
+                </div>
+              </div>
+
+              <div className="mt-8 mb-2 flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowInstallmentPicker(false)}
+                  className={`w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg transition-all ${getSubmitColor()}`}
+                >
+                  CONCLUÍDO
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecurrence('none');
+                    setRecurrenceCount(2);
+                    setShowInstallmentPicker(false);
+                  }}
+                  className="w-full py-3 text-red-400 font-medium text-base hover:bg-white/5 rounded-xl transition-colors"
+                >
+                  Não parcelar
                 </button>
               </div>
             </div>
