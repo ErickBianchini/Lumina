@@ -26,18 +26,11 @@ interface TransactionsContextType {
 
 const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lumina_finance_transactions';
+const STORAGE_KEY = 'lumina_finance_transactions_v3';
 
 // Dummy data generator for first time load
 const generateInitialData = (): Transaction[] => {
-  const today = new Date();
-  return [
-    { id: '1', amount: 5000, description: 'Salário', category: 'Trabalho', date: format(today, 'yyyy-MM-dd'), type: TransactionType.INCOME, accountId: '1' },
-    { id: '2', amount: 150, description: 'Mercado Semanal', category: 'Alimentação', date: format(today, 'yyyy-MM-dd'), type: TransactionType.EXPENSE, accountId: '2' },
-    { id: '3', amount: 49.90, description: 'Netflix', category: 'Lazer', date: format(today, 'yyyy-MM-dd'), type: TransactionType.EXPENSE, accountId: '1' },
-    { id: '4', amount: 200, description: 'Uber', category: 'Transporte', date: format(new Date(new Date().setDate(today.getDate() - 2)), 'yyyy-MM-dd'), type: TransactionType.EXPENSE, accountId: '3' },
-    { id: '5', amount: 1000, description: 'Freelance', category: 'Trabalho', date: format(new Date(new Date().setDate(today.getDate() - 5)), 'yyyy-MM-dd'), type: TransactionType.INCOME, accountId: '4' },
-  ];
+  return [];
 };
 
 interface TransactionsProviderProps {
@@ -69,9 +62,7 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
 
   // Save to LocalStorage
   useEffect(() => {
-    if (allTransactions.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allTransactions));
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allTransactions));
   }, [allTransactions]);
 
   const handlePreviousMonth = () => setCurrentDate(prev => subMonths(prev, 1));

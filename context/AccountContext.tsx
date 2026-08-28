@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export interface Account {
   id: string;
@@ -22,13 +22,21 @@ interface AccountContextType {
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
 
+const STORAGE_KEY = 'lumina_finance_accounts_v3';
+
 export const AccountProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [accounts, setAccounts] = useState<Account[]>([
-    { id: '1', name: 'Nubank', balance: 2450.00, color: '#820AD1', photoUrl: 'bank:nubank', type: 'Conta Pagamento', isVisible: true },
-    { id: '2', name: 'Inter', balance: 150.20, color: '#FF7A00', photoUrl: 'bank:inter', type: 'Conta Corrente', isVisible: true },
-    { id: '3', name: 'Itaú', balance: 12000.50, color: '#EC7000', photoUrl: 'bank:itau', type: 'Conta Corrente', isVisible: true },
-    { id: '4', name: 'Carteira', balance: 250.00, color: '#14b8a6', photoUrl: null, type: 'Dinheiro', isVisible: true },
-  ]);
+  const [accounts, setAccounts] = useState<Account[]>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+  }, [accounts]);
 
   const addAccount = (data: { name: string; balance: string; photoUrl: string | null; color?: string; type?: string }) => {
     const newAccount: Account = {

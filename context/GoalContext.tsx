@@ -20,7 +20,7 @@ interface GoalContextType {
 
 const GoalContext = createContext<GoalContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lumina_finance_goals';
+const STORAGE_KEY = 'lumina_finance_goals_v3';
 
 export const GoalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -34,61 +34,17 @@ export const GoalProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } catch (e) {
         console.error("Failed to parse goals", e);
         // Initial dummy data
-        setGoals([
-          {
-            id: 1,
-            title: "Viagem para Europa",
-            targetValue: 15000,
-            currentValue: 3200,
-            category: "Viagem",
-            targetDate: "2024-12-31",
-            image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 2,
-            title: "MacBook Pro",
-            targetValue: 12000,
-            currentValue: 8500,
-            category: "Eletrônicos",
-            targetDate: "2024-06-30",
-            image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date().toISOString()
-          }
-        ]);
+        setGoals([]);
       }
     } else {
        // Initial dummy data if storage is empty
-        setGoals([
-          {
-            id: 1,
-            title: "Viagem para Europa",
-            targetValue: 15000,
-            currentValue: 3200,
-            category: "Viagem",
-            targetDate: "2024-12-31",
-            image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-            createdAt: new Date().toISOString()
-          },
-          {
-            id: 2,
-            title: "Reserva de Emergência",
-            targetValue: 20000,
-            currentValue: 5000,
-            category: "Investimento",
-            targetDate: "2024-12-31",
-            image: null,
-            createdAt: new Date().toISOString()
-          }
-        ]);
+        setGoals([]);
     }
   }, []);
 
   // Save to local storage
   useEffect(() => {
-    if (goals.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
   }, [goals]);
 
   const addGoal = (newGoalData: Omit<Goal, 'id' | 'createdAt' | 'currentValue'>) => {

@@ -21,7 +21,7 @@ interface ParcelContextType {
 
 const ParcelContext = createContext<ParcelContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lumina_parcels_tracker';
+const STORAGE_KEY = 'lumina_parcels_tracker_v3';
 
 export const ParcelProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [parcels, setParcels] = useState<Parcel[]>([]);

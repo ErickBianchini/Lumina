@@ -23,7 +23,7 @@ interface CreditCardContextType {
 
 const CreditCardContext = createContext<CreditCardContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lumina_credit_cards';
+const STORAGE_KEY = 'lumina_credit_cards_v3';
 
 export const CreditCardProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [creditCards, setCreditCards] = useState<CreditCard[]>([]);
@@ -43,17 +43,11 @@ export const CreditCardProvider: React.FC<{ children: ReactNode }> = ({ children
   }, []);
 
   const loadDefaultData = () => {
-    setCreditCards([
-      { id: '1', description: 'Nubank', brand: 'mastercard', limit: '5.000,00', currentValue: 1240.50, closingDay: 1, dueDay: 10, accountId: '1' },
-      { id: '2', description: 'XP Visa Infinite', brand: 'visa', limit: '18.000,00', currentValue: 3450.90, closingDay: 5, dueDay: 15 },
-      { id: '3', description: 'Inter', brand: 'mastercard', limit: '2.500,00', currentValue: 0.00, closingDay: 10, dueDay: 20, accountId: '2' },
-    ]);
+    setCreditCards([]);
   };
 
   useEffect(() => {
-    if (creditCards.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(creditCards));
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(creditCards));
   }, [creditCards]);
 
   const addCreditCard = (cardData: Omit<CreditCard, 'id' | 'currentValue'>) => {
