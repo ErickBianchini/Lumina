@@ -76,7 +76,7 @@ const CategoryDialog: React.FC<CategoryDialogProps> = ({
       setShowColorPicker(false);
       
       // Initialize visible icons based on current selection
-      const index = AVAILABLE_ICONS.indexOf(icon);
+      const index = Array.isArray(AVAILABLE_ICONS) ? AVAILABLE_ICONS.indexOf(icon as string) : 0;
       if (index !== -1) {
         setVisibleIconStartIndex(index);
       } else {
@@ -97,7 +97,7 @@ const CategoryDialog: React.FC<CategoryDialogProps> = ({
 
   const handleIconSelectFromPicker = (icon: string) => {
     setSelectedIcon(icon);
-    const index = AVAILABLE_ICONS.indexOf(icon);
+    const index = Array.isArray(AVAILABLE_ICONS) ? AVAILABLE_ICONS.indexOf(icon) : 0;
     if (index !== -1) {
       setVisibleIconStartIndex(index);
     }

@@ -1,12 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAccounts } from '../context/AccountContext';
+import { useTransactions } from '../hooks/useTransactions';
 import { Plus } from 'lucide-react';
 import { AccountAvatar } from './transaction/BankIcons';
 
+interface HeaderProps {
+  currentDate?: Date;
+}
+
 // This component acts as the "Minhas contas" section based on usage in Home
-const Header: React.FC = () => {
+const Header: React.FC<HeaderProps> = ({ currentDate = new Date() }) => {
   const { accounts } = useAccounts();
+  const { getHistoricalBalance } = useTransactions();
   const navigate = useNavigate();
   
   // Filter accounts that should be visible on home screen
@@ -28,7 +34,9 @@ const Header: React.FC = () => {
       </div>
 
       <div className="space-y-3">
-        {visibleAccounts.map(account => (
+        {visibleAccounts.map(account => {
+          const displayBalance = getHistoricalBalance(account.balance, currentDate, account.id);
+          return (
           <div 
             key={account.id} 
             onClick={() => navigate(`/accounts/${account.id}`)}
@@ -43,10 +51,10 @@ const Header: React.FC = () => {
               </span>
             </div>
             <span className="font-semibold text-text-primary dark:text-text-primary-dark">
-              {account.balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+              {displayBalance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
             </span>
           </div>
-        ))}
+        )})}
       </div>
     </div>
   );

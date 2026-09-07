@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
+import { useFirestoreCollection } from '../hooks/useFirestoreCollection';
 
 export interface Goal {
-  id: number;
+  id: string; // Changed to string for Firestore
   title: string;
   targetValue: number;
   currentValue: number;
@@ -14,8 +15,8 @@ export interface Goal {
 interface GoalContextType {
   goals: Goal[];
   addGoal: (goal: Omit<Goal, 'id' | 'createdAt' | 'currentValue'>) => void;
-  updateGoal: (id: number, updates: Partial<Goal>) => void;
-  deleteGoal: (id: number) => void;
+  updateGoal: (id: string, updates: Partial<Goal>) => void;
+  deleteGoal: (id: string) => void;
 }
 
 const GoalContext = createContext<GoalContextType | undefined>(undefined);
@@ -23,46 +24,27 @@ const GoalContext = createContext<GoalContextType | undefined>(undefined);
 const STORAGE_KEY = 'lumina_finance_goals_v3';
 
 export const GoalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [goals, setGoals] = useState<Goal[]>([]);
+  const { data: goals, add, update, remove } = useFirestoreCollection<Goal>('goals', STORAGE_KEY);
 
-  // Load from local storage
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        setGoals(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse goals", e);
-        // Initial dummy data
-        setGoals([]);
-      }
-    } else {
-       // Initial dummy data if storage is empty
-        setGoals([]);
-    }
-  }, []);
-
-  // Save to local storage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
-  }, [goals]);
-
-  const addGoal = (newGoalData: Omit<Goal, 'id' | 'createdAt' | 'currentValue'>) => {
+  const addGoal = async (newGoalData: Omit<Goal, 'id' | 'createdAt' | 'currentValue'>) => {
     const newGoal: Goal = {
       ...newGoalData,
-      id: Date.now(),
+      id: crypto.randomUUID(),
       currentValue: 0,
       createdAt: new Date().toISOString()
     };
-    setGoals(prev => [...prev, newGoal]);
+    await add(newGoal);
   };
 
-  const updateGoal = (id: number, updates: Partial<Goal>) => {
-    setGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  const updateGoal = async (id: string, updates: Partial<Goal>) => {
+    const goal = goals.find(g => g.id === id);
+    if (goal) {
+      await update({ ...goal, ...updates });
+    }
   };
 
-  const deleteGoal = (id: number) => {
-    setGoals(prev => prev.filter(g => g.id !== id));
+  const deleteGoal = async (id: string) => {
+    await remove(id);
   };
 
   return (

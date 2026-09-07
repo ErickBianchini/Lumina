@@ -88,17 +88,19 @@ const Chat: React.FC = () => {
   return (
     <div className="flex flex-col h-screen bg-background dark:bg-background-dark font-sans text-text-primary dark:text-text-primary-dark">
       {/* Header */}
-      <div className="flex items-center p-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-white/5 sticky top-0 z-10">
-        <button onClick={() => navigate(-1)} className="p-2 mr-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors">
-          <ArrowLeft size={24} />
-        </button>
-        <div className="flex-1 flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-            <span className="text-primary font-bold text-lg">AI</span>
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold leading-tight">LuminIA</h1>
-            <p className="text-xs text-text-secondary dark:text-text-secondary-dark">Assistente Financeiro</p>
+      <div className="flex items-center justify-between p-4 md:py-6 sticky top-0 bg-background/80 dark:bg-background-dark/80 backdrop-blur-md z-10 border-b border-gray-100 dark:border-gray-800">
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate('/')} className="p-2 -ml-2 text-text-primary dark:text-text-primary-dark hover:bg-black/5 dark:hover:bg-white/5 rounded-full transition-colors">
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+          <div className="flex items-center gap-2 ml-1">
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+              <span className="font-bold text-sm">AI</span>
+            </div>
+            <div>
+              <h1 className="text-xl font-medium text-text-primary dark:text-text-primary-dark leading-tight">LuminIA</h1>
+              <p className="text-xs text-text-secondary dark:text-text-secondary-dark">Assistente Financeiro</p>
+            </div>
           </div>
         </div>
       </div>

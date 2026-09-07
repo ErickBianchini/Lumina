@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { X, CreditCard as CardIcon, ChevronRight, ArrowLeft, Building2 } from 'lucide-react';
 import { MastercardIcon, VisaIcon, EloIcon, AmexIcon, HipercardIcon, OtherIcon } from './BrandIcons';
 import { useAccounts } from '../../context/AccountContext';
+import { formatCurrencyInput } from '../../utils/transactionUtils';
 
 interface CreateCardDialogProps {
   open: boolean;
@@ -71,8 +72,8 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
   const selectedAccount = accounts.find(a => a.id === accountId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#161b22] rounded-3xl w-full max-w-md overflow-hidden shadow-2xl shadow-black/50 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] border border-white/10 ring-1 ring-white/5">
+    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-[#161b22] rounded-3xl w-full max-w-md shrink-0 mt-8 mb-auto sm:my-auto overflow-hidden shadow-2xl shadow-black/50 animate-in fade-in zoom-in-95 duration-200 flex flex-col border border-white/10 ring-1 ring-white/5">
         
         {view === 'form' ? (
           <>
@@ -95,9 +96,8 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                   type="text" 
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white transition-all duration-200 placeholder-gray-400/60 text-lg font-medium"
+                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white placeholder-gray-400/60 text-lg font-medium"
                   placeholder="Ex: Nubank Ultravioleta"
-                  autoFocus
                   required
                 />
               </div>
@@ -107,7 +107,7 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                 <button
                   type="button"
                   onClick={() => setView('brand-selection')}
-                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-primary/30 outline-none text-gray-900 dark:text-white transition-all duration-200 flex items-center justify-between group cursor-pointer"
+                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-primary/30 outline-none text-gray-900 dark:text-white flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
                     <div className="scale-110 p-1 bg-white dark:bg-white/5 rounded-lg">
@@ -124,7 +124,7 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                 <button
                   type="button"
                   onClick={() => setView('account-selection')}
-                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-primary/30 outline-none text-gray-900 dark:text-white transition-all duration-200 flex items-center justify-between group cursor-pointer"
+                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-primary/30 outline-none text-gray-900 dark:text-white flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
                     <div className="p-2 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-lg">
@@ -143,8 +143,8 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                 <input 
                   type="text"
                   value={limit}
-                  onChange={(e) => setLimit(e.target.value)}
-                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white transition-all duration-200 placeholder-gray-400/60 text-lg font-medium"
+                  onChange={(e) => setLimit(formatCurrencyInput(e.target.value))}
+                  className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white placeholder-gray-400/60 text-lg font-medium"
                   placeholder="Ex: 5000,00"
                   required
                 />
@@ -159,7 +159,7 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                     max="31"
                     value={closingDay}
                     onChange={(e) => setClosingDay(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white transition-all duration-200 placeholder-gray-400/60 text-lg font-medium"
+                    className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white placeholder-gray-400/60 text-lg font-medium"
                     placeholder="Ex: 1"
                     required
                   />
@@ -172,14 +172,14 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                     max="31"
                     value={dueDay}
                     onChange={(e) => setDueDay(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white transition-all duration-200 placeholder-gray-400/60 text-lg font-medium"
+                    className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white placeholder-gray-400/60 text-lg font-medium"
                     placeholder="Ex: 10"
                     required
                   />
                 </div>
               </div>
 
-              <button type="submit" className="w-full bg-gradient-to-r from-primary to-emerald-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 mt-6 relative overflow-hidden">
+              <button type="submit" className="w-full bg-gradient-to-r from-primary to-emerald-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] mt-6 relative overflow-hidden">
                 Adicionar Cartão
               </button>
             </form>

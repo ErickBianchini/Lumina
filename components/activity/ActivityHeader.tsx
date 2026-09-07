@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { ChevronDown, Activity as ActivityIcon, ListFilter, Check } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Activity as ActivityIcon, ListFilter, Check, TrendingUp, TrendingDown, ArrowRightLeft } from 'lucide-react';
 import { MonthBalance } from '../../types';
 import MonthSelector from './MonthSelector';
 import { useCategoryContext } from '../../context/CategoryContext';
+import { getCategoryColor } from '../../utils/transactionUtils';
 
 interface ActivityHeaderProps {
   currentDate: Date;
@@ -32,6 +33,34 @@ const ActivityHeader: React.FC<ActivityHeaderProps> = ({
   
   const [showGeneralFilters, setShowGeneralFilters] = useState(false);
   const [showCategoryFilters, setShowCategoryFilters] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setShowGeneralFilters(false);
+        setShowCategoryFilters(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const extractColor = (twClasses: string) => {
+    const match = twClasses.match(/text-([a-z]+)-600/);
+    if (match) return `bg-${match[1]}-500`;
+    return 'bg-gray-500';
+  };
+
+  const getGeneralFilterIcon = (filter: string) => {
+    switch (filter) {
+      case 'Atividade': return <ActivityIcon size={16} className="text-primary" />;
+      case 'Receitas': return <TrendingUp size={16} className="text-green-500" />;
+      case 'Despesas': return <TrendingDown size={16} className="text-red-500" />;
+      case 'Transferências': return <ArrowRightLeft size={16} className="text-blue-500" />;
+      default: return null;
+    }
+  };
+
 
   // Determine if the current filter is a category or a general type
   const isCategoryFilter = !defaultFilters.includes(currentFilter);
@@ -52,7 +81,7 @@ const ActivityHeader: React.FC<ActivityHeaderProps> = ({
   return (
     <div className="pt-6 pb-6 space-y-6">
       {/* Header Row with Split Filters */}
-      <div className="flex justify-between items-center px-2 relative z-40">
+      <div ref={headerRef} className="flex justify-between items-center px-2 relative z-40">
         
         {/* Left: General Filters */}
         <div className="relative">
@@ -85,7 +114,10 @@ const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5'
                     }`}
                   >
-                    {filter}
+                    <div className="flex items-center gap-3">
+                      {getGeneralFilterIcon(filter)}
+                      <span>{filter}</span>
+                    </div>
                     {currentFilter === filter && <Check size={16} />}
                   </button>
                 ))}
@@ -144,8 +176,8 @@ const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                             >
                                 <div className="flex items-center gap-3 overflow-hidden">
                                     <div 
-                                    className="w-2 h-2 rounded-full shrink-0" 
-                                    style={{ backgroundColor: cat.color || '#9ca3af' }}
+                                    className={`w-3 h-3 rounded-full shrink-0 ${!cat.color ? extractColor(getCategoryColor(cat.name)) : ''}`}
+                                     style={cat.color ? { backgroundColor: cat.color } : {}}
                                     />
                                     <span className="truncate">{cat.name}</span>
                                 </div>

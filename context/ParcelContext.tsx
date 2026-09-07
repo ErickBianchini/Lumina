@@ -1,5 +1,5 @@
-
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
+import { useFirestoreCollection } from '../hooks/useFirestoreCollection';
 
 export interface Parcel {
   id: string;
@@ -24,45 +24,27 @@ const ParcelContext = createContext<ParcelContextType | undefined>(undefined);
 const STORAGE_KEY = 'lumina_parcels_tracker_v3';
 
 export const ParcelProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [parcels, setParcels] = useState<Parcel[]>([]);
+  const { data: parcels, add, update, remove } = useFirestoreCollection<Parcel>('parcels', STORAGE_KEY);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        setParcels(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse parcels", e);
-        setParcels([]);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(parcels));
-  }, [parcels]);
-
-  const addParcel = (data: Omit<Parcel, 'id' | 'createdAt' | 'totalValue'>) => {
+  const addParcel = async (data: Omit<Parcel, 'id' | 'createdAt' | 'totalValue'>) => {
     const newParcel: Parcel = {
       ...data,
       id: crypto.randomUUID(),
       totalValue: data.installmentValue * data.totalInstallments,
       createdAt: new Date().toISOString()
     };
-    setParcels(prev => [newParcel, ...prev]);
+    await add(newParcel);
   };
 
-  const deleteParcel = (id: string) => {
-    setParcels(prev => prev.filter(p => p.id !== id));
+  const deleteParcel = async (id: string) => {
+    await remove(id);
   };
 
-  const payInstallment = (id: string) => {
-    setParcels(prev => prev.map(p => {
-      if (p.id === id && p.paidInstallments < p.totalInstallments) {
-        return { ...p, paidInstallments: p.paidInstallments + 1 };
-      }
-      return p;
-    }));
+  const payInstallment = async (id: string) => {
+    const p = parcels.find(parcel => parcel.id === id);
+    if (p && p.paidInstallments < p.totalInstallments) {
+      await update({ ...p, paidInstallments: p.paidInstallments + 1 });
+    }
   };
 
   const getRemainingTotal = () => {

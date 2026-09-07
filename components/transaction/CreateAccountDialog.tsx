@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, ChevronRight, ArrowLeft, Search, Building2, Check } from 'lucide-react';
 import { ALL_BANKS, POPULAR_BANKS, BankLogo, getBankInfo, OtherBankIcon } from './BankIcons';
+import { formatCurrencyInput } from '../../utils/transactionUtils';
 
 interface CreateAccountDialogProps {
   open: boolean;
@@ -75,8 +76,8 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onOpenC
   const selectedBankInfo = selectedBank ? getBankInfo(selectedBank) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#161b22] rounded-3xl w-full max-w-md overflow-hidden shadow-2xl shadow-black/50 animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[90vh] border border-white/10 ring-1 ring-white/5">
+    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
+      <div className="bg-white dark:bg-[#161b22] rounded-3xl w-full max-w-md shrink-0 mt-8 mb-auto sm:my-auto overflow-hidden shadow-2xl shadow-black/50 animate-in fade-in zoom-in-95 duration-200 flex flex-col border border-white/10 ring-1 ring-white/5">
         
         {view === 'form' ? (
           <>
@@ -168,7 +169,7 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onOpenC
                 <input 
                   type="text" 
                   value={balance}
-                  onChange={(e) => setBalance(e.target.value)}
+                  onChange={(e) => setBalance(formatCurrencyInput(e.target.value))}
                   className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 focus:border-primary/50 focus:bg-white dark:focus:bg-white/10 focus:ring-4 focus:ring-primary/10 outline-none text-gray-900 dark:text-white transition-all duration-200 placeholder-gray-400/60 text-lg font-medium"
                   placeholder="0,00"
                   required
@@ -217,7 +218,6 @@ const CreateAccountDialog: React.FC<CreateAccountDialogProps> = ({ open, onOpenC
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-text-primary dark:text-text-primary-dark focus:ring-2 focus:ring-primary/50 focus:border-transparent outline-none transition-all placeholder-gray-400"
-                  autoFocus
                 />
                 {searchTerm && (
                   <button 

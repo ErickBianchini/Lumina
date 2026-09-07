@@ -23,7 +23,7 @@ ptBR } from 'date-fns/locale';
 import {
 useNavigate } from 'react-router-dom';
 import {
-getCategoryColor, renderCategoryIcon, getCategoryIconName, AVAILABLE_TAGS, getCurrentInvoiceMonth } from '../utils/transactionUtils';
+getCategoryColor, renderCategoryIcon, getCategoryIconName, AVAILABLE_TAGS, getCurrentInvoiceMonth, formatCurrencyInput } from '../utils/transactionUtils';
 import {
 getBankIcon, AccountAvatar } from './transaction/BankIcons';
 import {
@@ -63,9 +63,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
   const [invoiceMonth, setInvoiceMonth] = useState('');
   const [date, setDate] = useState(initialDate || format(new Date(), 'yyyy-MM-dd'));
   const [currentType, setCurrentType] = useState<TransactionType>(type);
-  const [recurrence, setRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>('none');
+  const [recurrence, setRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly' | 'installments'>('none');
   const [recurrenceCount, setRecurrenceCount] = useState<number>(2);
-  const [tempRecurrence, setTempRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>('none');
+  const [tempRecurrence, setTempRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly' | 'installments'>('none');
   const [tempRecurrenceCount, setTempRecurrenceCount] = useState<number>(2);
   const [isPaid, setIsPaid] = useState(editTransaction ? (editTransaction.isPaid ?? true) : true);
   
@@ -279,12 +279,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
           <div className="flex items-center justify-center w-full">
             <span className={`text-4xl font-bold mr-3 ${getAmountColor()}`}>R$</span>
             <input
-              type="number"
+              type="text"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => setAmount(formatCurrencyInput(e.target.value))}
               placeholder="0,00"
-              step="0.01"
-              className={`w-full max-w-[200px] bg-transparent text-6xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+              className={`w-full max-w-[200px] bg-transparent text-6xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300`}
             />
           </div>
         </div>
@@ -516,24 +515,27 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Recurrence Picker Bottom Sheet */}
       {showRecurrencePicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowRecurrencePicker(false)}>
+          <div className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="p-6">
-              <h2 className="text-lg font-medium text-text-primary dark:text-white mb-6 flex items-center gap-2"> <RefreshCw size={20} className="text-gray-400" /> Como sua transação se repete?</h2>
+              <h2 className="text-lg font-medium text-text-primary dark:text-white mb-6 flex items-center gap-2"> 
+                <RefreshCw size={20} className="text-gray-400 shrink-0" /> 
+                Como sua transação se repete?
+              </h2>
               
               <div className="flex flex-col">
                 {/* Quantidade */}
                 <div className="flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800">
                   <div className="flex items-center gap-4 text-text-secondary dark:text-gray-300">
-                    <Copy size={20} />
+                    <Copy size={20} className="shrink-0" />
                     <span className="text-base">Quantidade</span>
                   </div>
                   <div className="flex items-center gap-4 text-text-primary dark:text-white">
-                    <button type="button" onClick={() => setTempRecurrenceCount(Math.max(2, tempRecurrenceCount - 1))} className="p-1 hover:bg-white/10 rounded transition-colors">
+                    <button type="button" onClick={() => setTempRecurrenceCount(Math.max(2, tempRecurrenceCount - 1))} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors">
                       <ChevronLeft size={20} className="-rotate-90 text-gray-400" />
                     </button>
                     <span className="w-8 text-center text-lg">{tempRecurrenceCount}</span>
-                    <button type="button" onClick={() => setTempRecurrenceCount(tempRecurrenceCount + 1)} className="p-1 hover:bg-white/10 rounded transition-colors">
+                    <button type="button" onClick={() => setTempRecurrenceCount(tempRecurrenceCount + 1)} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors">
                       <ChevronLeft size={20} className="rotate-90 text-gray-400" />
                     </button>
                   </div>
@@ -542,15 +544,15 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
                 {/* Período */}
                 <div className="flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800">
                   <div className="flex items-center gap-4 text-text-secondary dark:text-gray-300">
-                    <RefreshCw size={20} />
+                    <RefreshCw size={20} className="shrink-0" />
                     <span className="text-base">Período</span>
                   </div>
                   <button 
                     type="button" 
                     onClick={() => setShowPeriodPicker(true)}
-                    className="flex items-center gap-2 text-text-primary dark:text-white"
+                    className="flex items-center gap-2 text-text-primary dark:text-white p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl transition-colors"
                   >
-                    <span className="text-lg">
+                    <span className="text-lg font-medium">
                        {tempRecurrence === 'daily' ? 'Diário' : tempRecurrence === 'weekly' ? 'Semanal' : tempRecurrence === 'monthly' ? 'Mensal' : 'Nenhum'}
                     </span>
                     <ChevronLeft size={20} className="rotate-180 text-gray-400" />
@@ -570,17 +572,6 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
                 >
                   CONCLUÍDO
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRecurrence('none');
-                    setRecurrenceCount(2);
-                    setShowRecurrencePicker(false);
-                  }}
-                  className="w-full py-3 text-red-400 font-medium text-base hover:bg-white/5 rounded-xl transition-colors"
-                >
-                  Não repetir
-                </button>
               </div>
             </div>
           </div>
@@ -589,20 +580,16 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Installment Picker Bottom Sheet */}
       {showInstallmentPicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
-            <div className="p-6">
-              <h2 className="text-lg font-medium text-text-primary dark:text-white mb-6 flex items-center gap-2"> <Copy size={20} className="text-gray-400" /> Como sua transação se repete?</h2>
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowInstallmentPicker(false)}>
+          <div className="bg-white dark:bg-gray-800 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
+            <div className="p-6 flex flex-col h-full">
+              <h2 className="text-lg font-medium text-text-primary dark:text-white mb-4 flex items-center gap-2"> 
+                <Copy size={20} className="text-gray-400 shrink-0" /> 
+                Em quantas vezes?
+              </h2>
               
-              <div className="flex flex-col">
-                <div className="flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800">
-                  <div className="flex items-center gap-4 text-text-secondary dark:text-gray-300">
-                    <Copy size={20} />
-                    <span className="text-base">Número de vezes</span>
-                  </div>
-                </div>
-
-                <div className="flex-1 overflow-y-auto max-h-[40vh] mt-2">
+              <div className="flex flex-col flex-1 min-h-0">
+                <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-1">
                    {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => {
                      const val = parseFloat(amount.replace(',', '.') || '0') / n;
                      return (
@@ -611,14 +598,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
                          onClick={() => {
                            setRecurrence('installments');
                            setRecurrenceCount(n);
-                           // don't auto close if we want them to click "CONCLUÍDO", or auto close. 
-                           // In the screenshot, they click a radio button, then click "CONCLUÍDO".
-                           // Let's implement that by just keeping the state in recurrenceCount/recurrence.
                          }}
-                         className="w-full flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
+                         className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
                        >
                          <span className="text-lg text-text-primary dark:text-white">{n}x de {Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)}</span>
-                         <div className={`w-6 h-6 rounded-full flex items-center justify-center ${recurrenceCount === n && recurrence === 'installments' ? 'bg-primary' : 'bg-transparent border border-gray-400'}`}>
+                         <div className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center ${recurrenceCount === n && recurrence === 'installments' ? 'bg-primary border-transparent' : 'bg-transparent border border-gray-400'}`}>
                            {recurrenceCount === n && recurrence === 'installments' && <Check size={16} className="text-white" />}
                          </div>
                        </button>
@@ -627,24 +611,13 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
                 </div>
               </div>
 
-              <div className="mt-8 mb-2 flex flex-col gap-3">
+              <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-col gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowInstallmentPicker(false)}
                   className={`w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg transition-all ${getSubmitColor()}`}
                 >
                   CONCLUÍDO
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRecurrence('none');
-                    setRecurrenceCount(2);
-                    setShowInstallmentPicker(false);
-                  }}
-                  className="w-full py-3 text-red-400 font-medium text-base hover:bg-white/5 rounded-xl transition-colors"
-                >
-                  Não parcelar
                 </button>
               </div>
             </div>
@@ -654,8 +627,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Period Picker Bottom Sheet */}
       {showPeriodPicker && (
-        <div className="absolute inset-0 z-[70] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[50vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[70] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowPeriodPicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[50vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2"><Calendar size={20} className="text-gray-400" /> Selecionar Período</h2>
               <button 
@@ -691,8 +664,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Category Picker Bottom Sheet */}
       {showCategoryPicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowCategoryPicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2"><Grid size={20} className="text-gray-400" /> Selecionar Categoria</h2>
               <button 
@@ -760,8 +733,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Tag Picker Bottom Sheet */}
       {showTagPicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowTagPicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2"><TagIcon size={20} className="text-gray-400" /> Selecionar Tag</h2>
               <button 
@@ -833,8 +806,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Account Picker Bottom Sheet */}
       {showAccountPicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowAccountPicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2">{currentType === TransactionType.CREDIT_CARD_EXPENSE ? <CreditCard size={20} className="text-gray-400" /> : <Wallet size={20} className="text-gray-400" />} Selecionar {currentType === TransactionType.CREDIT_CARD_EXPENSE ? 'Cartão' : 'Conta'}</h2>
               <button 
@@ -903,8 +876,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Invoice Picker Bottom Sheet */}
       {showInvoicePicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowInvoicePicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2"><FileText size={20} className="text-gray-400" /> Selecionar Fatura</h2>
               <button 
@@ -943,8 +916,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
 
       {/* Date Picker Bottom Sheet */}
       {showDatePicker && (
-        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300">
+        <div className="absolute inset-0 z-[60] bg-black/50 flex flex-col justify-end animate-in fade-in duration-200" onClick={() => setShowDatePicker(false)}>
+          <div className="bg-white dark:bg-gray-900 rounded-t-3xl max-h-[85vh] flex flex-col animate-in slide-in-from-bottom duration-300" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
               <h2 className="text-xl font-medium text-text-primary dark:text-text-primary-dark flex items-center gap-2"><Calendar size={20} className="text-gray-400" /> Selecionar Data</h2>
               <button 

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
+import { useFirestoreCollection } from '../hooks/useFirestoreCollection';
 
 export interface Account {
   id: string;
@@ -25,20 +26,9 @@ const AccountContext = createContext<AccountContextType | undefined>(undefined);
 const STORAGE_KEY = 'lumina_finance_accounts_v3';
 
 export const AccountProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [accounts, setAccounts] = useState<Account[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-      return [];
-    }
-  });
+  const { data: accounts, add, update, remove } = useFirestoreCollection<Account>('accounts', STORAGE_KEY);
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
-  }, [accounts]);
-
-  const addAccount = (data: { name: string; balance: string; photoUrl: string | null; color?: string; type?: string }) => {
+  const addAccount = async (data: { name: string; balance: string; photoUrl: string | null; color?: string; type?: string }) => {
     const newAccount: Account = {
       id: crypto.randomUUID(),
       name: data.name,
@@ -48,29 +38,25 @@ export const AccountProvider: React.FC<{ children: ReactNode }> = ({ children })
       type: data.type || 'Conta Corrente',
       isVisible: true
     };
-    setAccounts([...accounts, newAccount]);
+    await add(newAccount);
   };
 
-  const deleteAccount = (id: string) => {
-    setAccounts(accounts.filter(a => a.id !== id));
+  const deleteAccount = async (id: string) => {
+    await remove(id);
   };
 
-  const updateAccountBalance = (id: string, amount: number) => {
-    setAccounts(prev => prev.map(acc => {
-      if (acc.id === id) {
-        return { ...acc, balance: acc.balance + amount };
-      }
-      return acc;
-    }));
+  const updateAccountBalance = async (id: string, amount: number) => {
+    const acc = accounts.find(a => a.id === id);
+    if (acc) {
+      await update({ ...acc, balance: acc.balance + amount });
+    }
   };
 
-  const toggleAccountVisibility = (id: string) => {
-    setAccounts(prev => prev.map(acc => {
-      if (acc.id === id) {
-        return { ...acc, isVisible: acc.isVisible === undefined ? false : !acc.isVisible };
-      }
-      return acc;
-    }));
+  const toggleAccountVisibility = async (id: string) => {
+    const acc = accounts.find(a => a.id === id);
+    if (acc) {
+      await update({ ...acc, isVisible: acc.isVisible === undefined ? false : !acc.isVisible });
+    }
   };
 
   const getTotalBalance = () => {

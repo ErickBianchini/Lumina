@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { useFirestoreCollection } from './useFirestoreCollection';
 import { Transaction, TransactionType, GroupedTransactions, MonthBalance } from '../types';
-import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval, addMonths, subMonths, compareDesc, isSameDay, addDays } from 'date-fns';
+import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval, addMonths, subMonths, compareDesc, isSameDay, addDays, isAfter } from 'date-fns';
 import { useCreditCards } from '../context/CreditCardContext';
 
 interface TransactionsContextType {
@@ -22,6 +23,8 @@ interface TransactionsContextType {
   handleDeleteTransaction: (id: string) => void;
   calculateMonthlyBalance: (transactions: Transaction[], date: Date) => MonthBalance;
   calculateTotalBalance: (transactions: Transaction[]) => number;
+  getPredictedBalanceImpact: (date: Date, accountId?: string) => number;
+  getHistoricalBalance: (currentBalance: number, date: Date, accountId?: string) => number;
 }
 
 const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
@@ -38,32 +41,13 @@ interface TransactionsProviderProps {
 }
 
 export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ children }) => {
-  const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const { data: allTransactions, add, update, remove } = useFirestoreCollection<Transaction>('transactions', STORAGE_KEY);
+  const { creditCards } = useCreditCards();
+  
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | undefined>(undefined);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
-  const { creditCards } = useCreditCards();
-
-  // Load from LocalStorage
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        setAllTransactions(JSON.parse(stored));
-      } catch (e) {
-        console.error("Failed to parse transactions", e);
-        setAllTransactions(generateInitialData());
-      }
-    } else {
-      setAllTransactions(generateInitialData());
-    }
-  }, []);
-
-  // Save to LocalStorage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(allTransactions));
-  }, [allTransactions]);
 
   const handlePreviousMonth = () => setCurrentDate(prev => subMonths(prev, 1));
   const handleNextMonth = () => setCurrentDate(prev => addMonths(prev, 1));
@@ -74,78 +58,55 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
     setTransactionType(t.type);
   };
 
-  const handleAddTransaction = (t: Omit<Transaction, 'id'>) => {
-    const baseId = crypto.randomUUID();
-    
-    let baseDescription = t.description;
+  const handleAddTransaction = async (t: Omit<Transaction, 'id'>) => {
     const isInstallment = t.type === TransactionType.CREDIT_CARD_EXPENSE && t.recurrence === 'monthly' && t.recurrenceCount && t.recurrenceCount > 1;
     
-    if (isInstallment) {
-      baseDescription = `${t.description} (1/${t.recurrenceCount})`;
-    }
-
     const newTransaction: Transaction = { 
       ...t, 
-      id: baseId,
-      description: baseDescription,
-      recurrenceId: t.recurrence && t.recurrence !== 'none' ? baseId : undefined
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString()
     };
     
     const generatedTransactions: Transaction[] = [newTransaction];
     
-    if (t.recurrence && t.recurrence !== 'none') {
+    if (isInstallment && t.recurrenceCount) {
       const baseDate = parseISO(t.date);
-      let occurrences = t.recurrenceCount !== undefined ? t.recurrenceCount - 1 : 0;
-      
-      if (t.recurrenceCount === undefined) {
-        if (t.recurrence === 'daily') occurrences = 30; // next 30 days
-        else if (t.recurrence === 'weekly') occurrences = 12; // next 12 weeks
-        else if (t.recurrence === 'monthly') occurrences = 12; // next 12 months
-      }
-      
-      for (let i = 1; i <= occurrences; i++) {
-        let nextDate = baseDate;
-        if (t.recurrence === 'daily') nextDate = addDays(baseDate, i);
-        else if (t.recurrence === 'weekly') nextDate = addDays(baseDate, i * 7);
-        else if (t.recurrence === 'monthly') nextDate = addMonths(baseDate, i);
-        
+      for (let i = 1; i < t.recurrenceCount; i++) {
+        let nextDate = addMonths(baseDate, i);
         let nextInvoiceMonth = t.invoiceMonth;
+        
         if (t.type === TransactionType.CREDIT_CARD_EXPENSE && t.invoiceMonth && t.recurrence === 'monthly') {
-           const [year, month] = t.invoiceMonth.split('-').map(Number);
-           const invDate = new Date(year, month - 1 + i, 1);
-           nextInvoiceMonth = format(invDate, 'yyyy-MM');
+          const invoiceDate = parseISO(t.invoiceMonth + '-01');
+          nextInvoiceMonth = format(addMonths(invoiceDate, i), 'yyyy-MM');
         }
-
-        let occDescription = t.description;
-        if (isInstallment) {
-          occDescription = `${t.description} (${i + 1}/${t.recurrenceCount})`;
-        }
-
+        
         generatedTransactions.push({
-          ...t,
+          ...newTransaction,
           id: crypto.randomUUID(),
-          description: occDescription,
           date: format(nextDate, 'yyyy-MM-dd'),
-          recurrenceId: baseId,
           invoiceMonth: nextInvoiceMonth,
-          isPaid: false
+          description: `${t.description} (${i + 1}/${t.recurrenceCount})`
         });
       }
+      // Update first transaction description
+      generatedTransactions[0].description = `${t.description} (1/${t.recurrenceCount})`;
     }
-
-    setAllTransactions(prev => [...prev, ...generatedTransactions]);
-    setTransactionType(null); // Close modal/form
-    setEditingTransaction(undefined);
-  };
-
-  const handleEditTransaction = (updatedT: Transaction) => {
-    setAllTransactions(prev => prev.map(t => t.id === updatedT.id ? updatedT : t));
+    
+    for (const trans of generatedTransactions) {
+      await add(trans);
+    }
     setTransactionType(null);
     setEditingTransaction(undefined);
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    setAllTransactions(prev => prev.filter(t => t.id !== id));
+  const handleEditTransaction = async (updatedT: Transaction) => {
+    await update(updatedT);
+    setTransactionType(null);
+    setEditingTransaction(undefined);
+  };
+
+  const handleDeleteTransaction = async (id: string) => {
+    await remove(id);
   };
 
   const calculateMonthlyBalance = (transactions: Transaction[], date: Date): MonthBalance => {
@@ -221,6 +182,54 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
     })).sort((a, b) => compareDesc(parseISO(a.date), parseISO(b.date)));
   };
 
+  const getPredictedBalanceImpact = (date: Date, accountId?: string): number => {
+    const targetDate = endOfMonth(date);
+    
+    return allTransactions.filter(t => {
+      if (t.type === TransactionType.CREDIT_CARD_EXPENSE) return false;
+      if (accountId && t.accountId !== accountId) return false;
+      return true;
+    }).reduce((acc, t) => {
+      const isAfterTarget = isAfter(parseISO(t.date), targetDate);
+      const isPaid = t.isPaid !== false;
+      
+      const amount = (t.type === TransactionType.INCOME) ? t.amount : -t.amount;
+      
+      if (isPaid && isAfterTarget) {
+        // Was paid in the future, remove it from target month's perspective
+        return acc - amount;
+      } else if (!isPaid && !isAfterTarget) {
+        // Is unpaid, but on or before target date, include it
+        return acc + amount;
+      }
+      
+      return acc;
+    }, 0);
+  };
+
+  const getHistoricalBalance = (currentBalance: number, date: Date, accountId?: string): number => {
+    const targetDate = endOfMonth(date);
+    const now = new Date();
+    
+    // If future or current month, just apply the impact
+    if (startOfMonth(date) >= startOfMonth(now)) {
+      return currentBalance + getPredictedBalanceImpact(date, accountId);
+    }
+    
+    // For past months, check if there are any transactions on or before targetDate
+    const hasTransactionsBefore = allTransactions.some(t => {
+      if (t.type === TransactionType.CREDIT_CARD_EXPENSE) return false;
+      if (accountId && t.accountId !== accountId) return false;
+      return parseISO(t.date) <= targetDate;
+    });
+    
+    if (!hasTransactionsBefore) {
+      return 0; // Return zero if account essentially didn't exist/had no activity yet
+    }
+    
+    return currentBalance + getPredictedBalanceImpact(date, accountId);
+  };
+
   return (
     <TransactionsContext.Provider value={{
       transactions: getGroupedTransactions(),
@@ -240,7 +249,9 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
       handleEditTransaction,
       handleDeleteTransaction,
       calculateMonthlyBalance,
-      calculateTotalBalance
+      calculateTotalBalance,
+      getPredictedBalanceImpact,
+      getHistoricalBalance
     }}>
       {children}
     </TransactionsContext.Provider>

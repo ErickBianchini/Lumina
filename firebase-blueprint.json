@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "account": {
+      "title": "Account",
+      "description": "User bank account",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "balance": { "type": "number" },
+        "color": { "type": "string" }
+      }
+    },
+    "category": {
+      "title": "Category",
+      "description": "Transaction category",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "type": { "type": "string" },
+        "isCustom": { "type": "boolean" }
+      }
+    },
+    "creditCard": {
+      "title": "CreditCard",
+      "description": "User credit card",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "limit": { "type": "number" },
+        "color": { "type": "string" },
+        "closingDay": { "type": "number" },
+        "dueDay": { "type": "number" }
+      }
+    },
+    "goal": {
+      "title": "Goal",
+      "description": "Financial goal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" }
+      }
+    },
+    "parcel": {
+      "title": "Parcel",
+      "description": "Installment plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "description": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "amount": { "type": "number" },
+        "totalParcels": { "type": "number" },
+        "currentParcel": { "type": "number" },
+        "creditCardId": { "type": "string" },
+        "startDate": { "type": "string" }
+      }
+    },
+    "transaction": {
+      "title": "Transaction",
+      "description": "Financial transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "accountId": { "type": "string" },
+        "creditCardId": { "type": "string" },
+        "parcelId": { "type": "string" },
+        "invoiceMonth": { "type": "string" },
+        "tags": { "type": "array" }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "User settings",
+      "type": "object",
+      "properties": {
+        "showExpenseChart": { "type": "boolean" },
+        "showCreditCards": { "type": "boolean" },
+        "showTransactionSummary": { "type": "boolean" },
+        "profileImage": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/account" },
+      "description": "User accounts"
+    },
+    "users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/category" },
+      "description": "User custom categories"
+    },
+    "users/{userId}/creditCards/{cardId}": {
+      "schema": { "$ref": "#/entities/creditCard" },
+      "description": "User credit cards"
+    },
+    "users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/goal" },
+      "description": "User financial goals"
+    },
+    "users/{userId}/parcels/{parcelId}": {
+      "schema": { "$ref": "#/entities/parcel" },
+      "description": "User installment plans"
+    },
+    "users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/transaction" },
+      "description": "User transactions"
+    },
+    "users/{userId}/settings/main": {
+      "schema": { "$ref": "#/entities/settings" },
+      "description": "User settings"
+    }
+  }
+}
