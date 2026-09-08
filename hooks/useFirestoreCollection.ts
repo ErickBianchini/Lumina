@@ -42,8 +42,9 @@ export function useFirestoreCollection<T extends { id: string }>(
         if (itemsToMigrate.length > 0) {
           const batch = writeBatch(db);
           itemsToMigrate.forEach(item => {
-            const docRef = doc(db, path, item.id);
-            batch.set(docRef, item);
+            const itemId = String(item.id || crypto.randomUUID());
+            const docRef = doc(db, path, itemId);
+            batch.set(docRef, { ...item, id: itemId });
           });
           try {
             await batch.commit();
@@ -69,7 +70,8 @@ export function useFirestoreCollection<T extends { id: string }>(
 
   const add = async (item: T) => {
     if (user) {
-      await setDoc(doc(db, `users/${user.uid}/${collectionName}`, item.id), item);
+      const itemId = String(item.id || crypto.randomUUID());
+      await setDoc(doc(db, `users/${user.uid}/${collectionName}`, itemId), { ...item, id: itemId });
     } else {
       setData(prev => {
           const next = [...prev, item];
@@ -81,7 +83,7 @@ export function useFirestoreCollection<T extends { id: string }>(
 
   const update = async (item: T) => {
     if (user) {
-      await setDoc(doc(db, `users/${user.uid}/${collectionName}`, item.id), item);
+      await setDoc(doc(db, `users/${user.uid}/${collectionName}`, String(item.id)), item);
     } else {
       setData(prev => {
           const next = prev.map(i => i.id === item.id ? item : i);
@@ -93,7 +95,7 @@ export function useFirestoreCollection<T extends { id: string }>(
 
   const remove = async (id: string) => {
     if (user) {
-      await deleteDoc(doc(db, `users/${user.uid}/${collectionName}`, id));
+      await deleteDoc(doc(db, `users/${user.uid}/${collectionName}`, String(id)));
     } else {
       setData(prev => {
           const next = prev.filter(i => i.id !== id);

@@ -42,7 +42,6 @@ interface TransactionsProviderProps {
 
 export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ children }) => {
   const { data: allTransactions, add, update, remove } = useFirestoreCollection<Transaction>('transactions', STORAGE_KEY);
-  const { creditCards } = useCreditCards();
   
   const [currentDate, setCurrentDate] = useState(new Date());
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);

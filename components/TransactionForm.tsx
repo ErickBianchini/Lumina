@@ -63,9 +63,9 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
   const [invoiceMonth, setInvoiceMonth] = useState('');
   const [date, setDate] = useState(initialDate || format(new Date(), 'yyyy-MM-dd'));
   const [currentType, setCurrentType] = useState<TransactionType>(type);
-  const [recurrence, setRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly' | 'installments'>('none');
+  const [recurrence, setRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>('none');
   const [recurrenceCount, setRecurrenceCount] = useState<number>(2);
-  const [tempRecurrence, setTempRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly' | 'installments'>('none');
+  const [tempRecurrence, setTempRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>('none');
   const [tempRecurrenceCount, setTempRecurrenceCount] = useState<number>(2);
   const [isPaid, setIsPaid] = useState(editTransaction ? (editTransaction.isPaid ?? true) : true);
   

@@ -10,7 +10,7 @@ const Goals = () => {
  const { goals, deleteGoal, addGoal } = useGoals();
  const [activeTab, setActiveTab] = useState("Metas ativas");
  const [isDialogOpen, setIsDialogOpen] = useState(false);
- const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+ const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
 
  const activeGoals = goals.filter(goal => goal.currentValue < goal.targetValue);
  const completedGoals = goals.filter(goal => goal.currentValue >= goal.targetValue);
@@ -30,25 +30,25 @@ const Goals = () => {
  setIsDialogOpen(false);
  };
 
- const toggleDropdown = (id: string, e: React.MouseEvent) => {
+ const toggleDropdown = (id: number, e: React.MouseEvent) => {
  e.stopPropagation();
  setOpenDropdownId(openDropdownId === id ? null : id);
  };
 
-  const handleDelete = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if(confirm("Tem certeza que deseja excluir esta meta?")) {
-      deleteGoal(id);
-    }
-    setOpenDropdownId(null);
-  };
+ const handleDelete = (id: number, e: React.MouseEvent) => {
+ e.stopPropagation();
+ if(confirm("Tem certeza que deseja excluir esta meta?")) {
+ deleteGoal(id);
+ }
+ setOpenDropdownId(null);
+ };
 
-  const handleEdit = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    // For now we just close, full edit functionality would require an update dialog
-    console.log("Edit goal", id);
-    setOpenDropdownId(null);
-  };
+ const handleEdit = (id: number, e: React.MouseEvent) => {
+ e.stopPropagation();
+ // For now we just close, full edit functionality would require an update dialog
+ console.log("Edit goal", id);
+ setOpenDropdownId(null);
+ };
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-6 font-sans" onClick={() => setOpenDropdownId(null)}>
