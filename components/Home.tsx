@@ -13,6 +13,7 @@ import MonthSelector from "./activity/MonthSelector";
 import { useAccounts } from "../context/AccountContext";
 import { useTransactions } from "../hooks/useTransactions";
 import { useSettings } from "../context/SettingsContext";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 import { useLanguage } from '../context/LanguageContext';
 
@@ -69,6 +70,7 @@ const Home = () => {
  </div>
  </div>
  <div className="flex items-center gap-1">
+ <PWAInstallButton />
  <button className="p-2 text-text-secondary dark:text-text-secondary-dark hover:text-primary transition-colors" onClick={() => navigate('/chat')} aria-label="Chat com IA">
  <MessageSquare size={20} />
  </button>

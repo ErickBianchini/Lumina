@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Wallet, ShieldCheck, Zap, Cloud } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Logo } from './Logo';
 
 const Login: React.FC = () => {
   const { user, signInWithGoogle } = useAuth();
@@ -30,7 +31,7 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 font-sans">
+    <div className="min-h-screen relative overflow-hidden bg-background dark:bg-background-dark flex items-center justify-center p-4 font-sans">
       
       {/* Background Decorative Elements */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 dark:bg-primary/10 rounded-full blur-[100px] pointer-events-none" />
@@ -40,31 +41,19 @@ const Login: React.FC = () => {
         
         {/* Logo Section */}
         <div className="flex justify-center mb-8">
-          <div className="w-24 h-24 rounded-3xl overflow-hidden shadow-lg shadow-primary/30 flex items-center justify-center bg-white">
-            <img 
-              src="/logo.png" 
-              alt="Lumina Finance Logo" 
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                // Fallback to Wallet icon if logo.png doesn't exist yet
-                e.currentTarget.style.display = 'none';
-                e.currentTarget.parentElement?.classList.add('bg-gradient-to-br', 'from-primary', 'to-blue-600');
-                const fallback = document.getElementById('logo-fallback');
-                if (fallback) fallback.style.display = 'block';
-              }}
-            />
-            <Wallet id="logo-fallback" className="text-white w-10 h-10 hidden" />
+          <div className="w-24 h-24 rounded-3xl overflow-hidden shadow-lg shadow-primary/30 flex items-center justify-center bg-white dark:bg-[#1f2937]">
+            <Logo className="w-full h-full" />
           </div>
         </div>
 
         {/* Main Card with Glassmorphism */}
-        <div className="bg-white/80 dark:bg-slate-900/60 backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 sm:p-10 shadow-2xl">
+        <div className="bg-white/80 dark:bg-[#1f2937]/80 backdrop-blur-2xl border border-white/50 dark:border-gray-700/50 rounded-[2rem] p-8 sm:p-10 shadow-2xl">
           
           <div className="text-center mb-10">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-3 tracking-tight">
+            <h1 className="text-3xl font-bold text-text-primary dark:text-text-primary-dark mb-3 tracking-tight">
               Lumina Finance
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm">
+            <p className="text-text-secondary dark:text-text-secondary-dark text-sm">
               Assuma o controle do seu futuro financeiro com inteligência e simplicidade.
             </p>
           </div>
@@ -77,20 +66,20 @@ const Login: React.FC = () => {
 
           {/* Feature highlights */}
           <div className="space-y-4 mb-10">
-            <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-300">
-              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-4 text-sm text-text-secondary dark:text-text-secondary-dark">
+              <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center shrink-0">
                 <Cloud className="w-4 h-4 text-primary" />
               </div>
               <p>Sincronização em tempo real na nuvem</p>
             </div>
-            <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-300">
-              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-4 text-sm text-text-secondary dark:text-text-secondary-dark">
+              <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4 text-primary" />
               </div>
               <p>Segurança e privacidade de ponta</p>
             </div>
-            <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-300">
-              <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-4 text-sm text-text-secondary dark:text-text-secondary-dark">
+              <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700/50 flex items-center justify-center shrink-0">
                 <Zap className="w-4 h-4 text-primary" />
               </div>
               <p>Análises financeiras inteligentes</p>
@@ -101,10 +90,10 @@ const Login: React.FC = () => {
           <button
             onClick={handleLogin}
             disabled={isLoading}
-            className="w-full relative group overflow-hidden py-4 px-6 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-700 dark:text-white border border-slate-200 dark:border-white/10 rounded-2xl font-medium transition-all duration-300 flex items-center justify-center gap-3 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full relative group overflow-hidden py-4 px-6 bg-white dark:bg-[#1f2937] hover:bg-gray-50 dark:hover:bg-gray-800 text-text-primary dark:text-text-primary-dark border border-gray-200 dark:border-gray-700 rounded-2xl font-medium transition-all duration-300 flex items-center justify-center gap-3 shadow-sm hover:shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isLoading ? (
-              <div className="w-5 h-5 border-2 border-slate-300 dark:border-white/30 border-t-primary dark:border-t-white rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-gray-300 dark:border-gray-600 border-t-primary dark:border-t-primary-dark rounded-full animate-spin" />
             ) : (
               <>
                 <svg className="w-5 h-5 transition-transform group-hover:scale-110 duration-300" viewBox="0 0 24 24">
@@ -120,7 +109,7 @@ const Login: React.FC = () => {
         </div>
         
         {/* Footer info */}
-        <p className="text-center text-xs text-slate-500 dark:text-slate-500 mt-8">
+        <p className="text-center text-xs text-text-secondary dark:text-text-secondary-dark mt-8">
           Ao entrar, você concorda com nossos Termos de Serviço<br/> e Política de Privacidade.
         </p>
       </div>
