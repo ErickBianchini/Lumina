@@ -61,7 +61,7 @@ const GoalDetails = () => {
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-24">
- <div className="container mx-auto md:ml-64 md:max-w-3xl lg:max-w-5xl px-0">
+ <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
  {/* Header */}
  <div className="flex items-center justify-between p-4 md:py-6">
  <div className="flex items-center gap-4">

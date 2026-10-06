@@ -154,7 +154,7 @@ const AccountBalanceDetails = () => {
 
   return (
     <div className="min-h-screen bg-background dark:bg-background-dark pb-24 font-sans text-text-primary dark:text-text-primary-dark">
-      <div className="container mx-auto px-4 md:ml-64 md:max-w-3xl lg:max-w-5xl">
+      <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
         {/* Header */}
         <div className="flex items-center gap-4 py-4">
           <button onClick={() => navigate(accountId ? `/accounts/${accountId}` : "/accounts")} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">

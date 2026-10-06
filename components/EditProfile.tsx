@@ -29,7 +29,7 @@ const EditProfile = () => {
 
   return (
     <div className="min-h-screen bg-background dark:bg-background-dark pb-24 font-sans text-text-primary dark:text-text-primary-dark">
-      <div className="container max-w-lg mx-auto px-4">
+      <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
         {/* Header */}
         <div className="flex items-center justify-between p-4 md:py-6 sticky top-0 bg-background/80 dark:bg-background-dark/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-2">

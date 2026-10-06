@@ -41,6 +41,8 @@ import { AuthProvider } from './context/AuthContext';
 
 import { LanguageProvider } from './context/LanguageContext';
 
+import Sidebar from './components/Sidebar';
+
 const GlobalTransactionForm: React.FC = () => {
   const { transactionType, editingTransaction } = useTransactions();
   const location = useLocation();
@@ -65,35 +67,38 @@ const ScrollToTop = () => {
 };
 
 const ProtectedAppRoutes = () => (
-  <>
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/activity" element={<Activity />} />
-      <Route path="/menu" element={<Menu />} />
-      <Route path="/calendar" element={<Calendar />} />
-      <Route path="/cards" element={<Cards />} />
-      <Route path="/accounts" element={<Accounts />} />
-      <Route path="/accounts/:accountId" element={<AccountDetails />} />
-      <Route path="/accounts/:accountId/balance" element={<AccountBalanceDetails />} />
-      <Route path="/categories" element={<Categories />} />
-      <Route path="/tags" element={<Tags />} />
-      <Route path="/monthly-balance" element={<MonthlyBalance />} />
-      <Route path="/parcels" element={<Parcels />} />
-      <Route path="/goals" element={<Goals />} />
-      <Route path="/goals/:goalId" element={<GoalDetails />} />
-      <Route path="/terms" element={<Terms />} />
-      <Route path="/help" element={<Help />} />
-      <Route path="/about-app" element={<AboutApp />} />
-      <Route path="/calculator" element={<Calculator />} />
-      <Route path="/cards-settings" element={<HomeSettings />} />
-      <Route path="/performance" element={<Performance />} />
-      <Route path="/charts" element={<Charts />} />
-      <Route path="/chat" element={<Chat />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/edit-profile" element={<EditProfile />} />
-    </Routes>
+  <div className="min-h-screen bg-background dark:bg-background-dark">
+    <Sidebar />
+    <main className="md:pl-64 min-h-screen pb-12 md:pb-6">
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/activity" element={<Activity />} />
+        <Route path="/menu" element={<Menu />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/cards" element={<Cards />} />
+        <Route path="/accounts" element={<Accounts />} />
+        <Route path="/accounts/:accountId" element={<AccountDetails />} />
+        <Route path="/accounts/:accountId/balance" element={<AccountBalanceDetails />} />
+        <Route path="/categories" element={<Categories />} />
+        <Route path="/tags" element={<Tags />} />
+        <Route path="/monthly-balance" element={<MonthlyBalance />} />
+        <Route path="/parcels" element={<Parcels />} />
+        <Route path="/goals" element={<Goals />} />
+        <Route path="/goals/:goalId" element={<GoalDetails />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/about-app" element={<AboutApp />} />
+        <Route path="/calculator" element={<Calculator />} />
+        <Route path="/cards-settings" element={<HomeSettings />} />
+        <Route path="/performance" element={<Performance />} />
+        <Route path="/charts" element={<Charts />} />
+        <Route path="/chat" element={<Chat />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/edit-profile" element={<EditProfile />} />
+      </Routes>
+    </main>
     <GlobalTransactionForm />
-  </>
+  </div>
 );
 
 const App: React.FC = () => {

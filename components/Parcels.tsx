@@ -62,7 +62,7 @@ const Parcels: React.FC = () => {
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-6 font-sans" onClick={() => setOpenDropdownId(null)}>
- <div className="container max-w-lg mx-auto px-4 ">
+ <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
  {/* Header */}
  <div className="flex items-center justify-between p-4 md:px-0 md:py-6">
  <div className="flex items-center gap-4">

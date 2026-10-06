@@ -55,8 +55,8 @@ const AddMenu: React.FC = () => {
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[3px] flex flex-col items-center justify-end pb-8 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg px-4 mb-10 flex flex-col items-center gap-8 animate-in slide-in-from-bottom-10 duration-300">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[3px] flex flex-col items-center justify-end sm:justify-center pb-8 sm:pb-0 animate-in fade-in duration-200">
+      <div className="w-full max-w-lg px-4 mb-6 sm:mb-8 flex flex-col items-center gap-8 animate-in slide-in-from-bottom-10 sm:zoom-in-95 duration-300">
         
         {/* First Row */}
         <div className="flex justify-center gap-3 w-full">

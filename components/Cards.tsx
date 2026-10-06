@@ -79,7 +79,7 @@ const Cards = () => {
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-24 font-sans">
- <div className="container max-w-lg mx-auto px-4 md:ml-64 md:max-w-3xl lg:max-w-5xl">
+ <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
  {/* Header */}
  <div className="flex items-center justify-between p-4 md:py-6 px-0">
  <div className="flex items-center gap-4">

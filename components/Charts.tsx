@@ -408,7 +408,7 @@ const Charts: React.FC = () => {
  </div>
  </div>
 
- <div className="container mx-auto px-4 md:max-w-3xl lg:max-w-5xl py-6 space-y-6">
+ <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl py-6 space-y-6">
  
  {/* Main Tab Segmented Control */}
  <div className="bg-gray-200 dark:bg-white/5 rounded-full p-1.5 flex max-w-[320px] mx-auto mb-2">

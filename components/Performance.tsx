@@ -139,7 +139,7 @@ const Performance: React.FC = () => {
  </button>
  </div>
 
- <div className="flex-1 overflow-y-auto pb-24">
+ <div className="flex-1 overflow-y-auto pb-24 md:pb-12 max-w-4xl mx-auto">
  <div className="px-5 pt-4 pb-8 space-y-2">
  <h2 className="text-2xl font-bold text-text-primary dark:text-white leading-tight">
  Qual meu desempenho utilizando o Lumina Finance?

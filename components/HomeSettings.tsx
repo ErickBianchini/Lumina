@@ -27,7 +27,7 @@ const HomeSettings: React.FC = () => {
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-6 font-sans">
- <div className="container max-w-lg mx-auto px-4 ">
+ <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
  {/* Header */}
  <div className="flex items-center gap-4 p-4 md:px-0 md:py-6">
  <button onClick={() => navigate('/menu')} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
