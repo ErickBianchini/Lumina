@@ -12,15 +12,18 @@ import {
   Trash2,
   ChevronRight,
   Check,
-  X
+  X,
+  Sparkles
 } from 'lucide-react';
 import { useLanguage, Language } from '../context/LanguageContext';
+import { useSettings } from '../context/SettingsContext';
 
 const Settings = () => {
   const navigate = useNavigate();
   const [vibrationEnabled, setVibrationEnabled] = useState(true);
   const { language, setLanguage, t } = useLanguage();
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
+  const { geminiModel, setGeminiModel } = useSettings();
 
   const availableLanguages: { code: Language; label: string }[] = [
     { code: 'pt', label: 'Português' },
@@ -95,6 +98,63 @@ const Settings = () => {
                   <ChevronRight className="w-5 h-5 text-text-secondary dark:text-text-secondary-dark" />
                 </div>
               </button>
+            </div>
+          </section>
+
+          {/* AI Settings Section */}
+          <section>
+            <h2 className="text-xs font-bold text-text-secondary dark:text-text-secondary-dark uppercase tracking-wider mb-3 px-2">
+              {t('INTELIGÊNCIA ARTIFICIAL')}
+            </h2>
+            <div className="bg-white dark:bg-white/5 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/5 p-4 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <span className="block text-text-primary dark:text-text-primary-dark font-medium">{t('Modelo do Gemini')}</span>
+                    <span className="block text-xs text-text-secondary dark:text-text-secondary-dark mt-1">
+                      {t('Selecione o modelo do Gemini usado pela LuminIA no Chat e nas análises automáticas.')}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex bg-gray-100 dark:bg-zinc-800 p-1 rounded-xl self-end sm:self-auto shrink-0">
+                  <button
+                    onClick={() => setGeminiModel('flash')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      geminiModel === 'flash'
+                        ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-sm'
+                        : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+                    }`}
+                  >
+                    Gemini Flash
+                  </button>
+                  <button
+                    onClick={() => setGeminiModel('pro')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      geminiModel === 'pro'
+                        ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-sm'
+                        : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+                    }`}
+                  >
+                    Gemini Pro ✨
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-gray-50 dark:bg-zinc-800/30 p-3 rounded-xl border border-gray-100/50 dark:border-zinc-800/50 text-xs text-text-secondary dark:text-text-secondary-dark">
+                {geminiModel === 'flash' ? (
+                  <p>
+                    ⚡ <strong>Gemini Flash:</strong> Recomendado para uso diário. Respostas ultra-rápidas, concisas e econômicas para suas dúvidas gerais sobre finanças.
+                  </p>
+                ) : (
+                  <p>
+                    🧠 <strong>Gemini Pro:</strong> Recomendado para análises financeiras aprofundadas. Possui raciocínio avançado, melhor compreensão de tendências de mercado e planejamento detalhado de metas.
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 

@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Sparkles } from 'lucide-react';
 import { GoogleGenAI } from '@google/genai';
 import Markdown from 'react-markdown';
+import { useSettings } from '../context/SettingsContext';
 
 interface Message {
   role: 'user' | 'model';
@@ -11,6 +12,7 @@ interface Message {
 
 const Chat: React.FC = () => {
   const navigate = useNavigate();
+  const { geminiModel, setGeminiModel } = useSettings();
   const [messages, setMessages] = useState<Message[]>([
     { role: 'model', text: 'Olá! Sou seu assistente financeiro IA. Como posso ajudar com suas finanças hoje?' }
   ]);
@@ -27,13 +29,14 @@ const Chat: React.FC = () => {
       return;
     }
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const targetModel = geminiModel === 'pro' ? 'gemini-3.1-pro-preview' : 'gemini-3.5-flash';
     chatSessionRef.current = ai.chats.create({
-      model: 'gemini-3-flash-preview',
+      model: targetModel,
       config: {
         systemInstruction: 'Você é um assistente financeiro pessoal de um aplicativo de finanças chamado Lumina Finance. Você deve responder em português do Brasil e ajudar o usuário a tirar dúvidas sobre economia, gastos, dicas financeiras, ou a se organizar financeiramente. Mantenha as respostas concisas e educadas.'
       }
     });
-  }, []);
+  }, [geminiModel]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -102,6 +105,30 @@ const Chat: React.FC = () => {
               <p className="text-xs text-text-secondary dark:text-text-secondary-dark">Assistente Financeiro</p>
             </div>
           </div>
+        </div>
+
+        {/* Model Selector Toggle inside Chat Header */}
+        <div className="flex bg-gray-100 dark:bg-zinc-800 p-0.5 rounded-xl shrink-0 border border-gray-200/50 dark:border-zinc-700/50 shadow-xs">
+          <button
+            onClick={() => setGeminiModel('flash')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              geminiModel === 'flash'
+                ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-xs'
+                : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+            }`}
+          >
+            Flash
+          </button>
+          <button
+            onClick={() => setGeminiModel('pro')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+              geminiModel === 'pro'
+                ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-xs'
+                : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+            }`}
+          >
+            Pro <Sparkles size={11} className="text-amber-500 fill-amber-500 animate-pulse" />
+          </button>
         </div>
       </div>
 

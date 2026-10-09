@@ -40,8 +40,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 
 import { LanguageProvider } from './context/LanguageContext';
-
-import Sidebar from './components/Sidebar';
+import { Sidebar } from './components/Sidebar';
 
 const GlobalTransactionForm: React.FC = () => {
   const { transactionType, editingTransaction } = useTransactions();
@@ -69,7 +68,7 @@ const ScrollToTop = () => {
 const ProtectedAppRoutes = () => (
   <div className="min-h-screen bg-background dark:bg-background-dark">
     <Sidebar />
-    <main className="md:pl-64 min-h-screen pb-12 md:pb-6">
+    <main className="md:pl-64 min-h-screen">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/activity" element={<Activity />} />

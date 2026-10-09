@@ -79,11 +79,11 @@ const Cards = () => {
 
  return (
  <div className="min-h-screen bg-background dark:bg-background-dark pb-24 font-sans">
- <div className="container mx-auto px-4 max-w-lg md:max-w-3xl lg:max-w-5xl">
+ <div className="container max-w-lg mx-auto px-4 md:max-w-2xl lg:max-w-4xl">
  {/* Header */}
  <div className="flex items-center justify-between p-4 md:py-6 px-0">
  <div className="flex items-center gap-4">
- <button onClick={() => navigate('/')} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors md:hidden">
+ <button onClick={() => navigate('/')} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
  <ArrowLeft className="w-6 h-6 text-text-primary dark:text-text-primary-dark" />
  </button>
  <h1 className="text-xl md:text-2xl font-medium text-text-primary dark:text-text-primary-dark">Cartão de crédito</h1>

@@ -12,6 +12,8 @@ interface SettingsContextType {
   setShowTransactionSummary: (show: boolean) => void;
   profileImage: string | null;
   setProfileImage: (image: string | null) => void;
+  geminiModel: 'flash' | 'pro';
+  setGeminiModel: (model: 'flash' | 'pro') => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -23,6 +25,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [showCreditCards, setShowCreditCards] = useState(true);
   const [showTransactionSummary, setShowTransactionSummary] = useState(true);
   const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [geminiModel, setGeminiModel] = useState<'flash' | 'pro'>('flash');
   const [isLoaded, setIsLoaded] = useState(false);
   const { user } = useAuth();
 
@@ -36,6 +39,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         if (parsed.showCreditCards !== undefined) setShowCreditCards(parsed.showCreditCards);
         if (parsed.showTransactionSummary !== undefined) setShowTransactionSummary(parsed.showTransactionSummary);
         if (parsed.profileImage !== undefined) setProfileImage(parsed.profileImage);
+        if (parsed.geminiModel !== undefined) setGeminiModel(parsed.geminiModel);
       } catch (e) {
         console.error("Failed to parse settings", e);
       }
@@ -49,6 +53,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           if (parsed.showCreditCards !== undefined) setShowCreditCards(parsed.showCreditCards);
           if (parsed.showTransactionSummary !== undefined) setShowTransactionSummary(parsed.showTransactionSummary);
           if (parsed.profileImage !== undefined) setProfileImage(parsed.profileImage);
+          if (parsed.geminiModel !== undefined) setGeminiModel(parsed.geminiModel);
         } else if (stored && !localStorage.getItem(STORAGE_KEY + '_migrated_' + user.uid)) {
           // migrate
           const parsed = JSON.parse(stored);
@@ -72,7 +77,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       showExpenseChart,
       showCreditCards,
       showTransactionSummary,
-      profileImage
+      profileImage,
+      geminiModel
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -87,7 +93,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       });
     }
-  }, [showExpenseChart, showCreditCards, showTransactionSummary, profileImage, isLoaded, user]);
+  }, [showExpenseChart, showCreditCards, showTransactionSummary, profileImage, geminiModel, isLoaded, user]);
 
   return (
     <SettingsContext.Provider value={{
@@ -98,7 +104,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       showTransactionSummary,
       setShowTransactionSummary,
       profileImage,
-      setProfileImage
+      setProfileImage,
+      geminiModel,
+      setGeminiModel
     }}>
       {children}
     </SettingsContext.Provider>

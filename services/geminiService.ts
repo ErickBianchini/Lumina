@@ -11,6 +11,20 @@ export const analyzeFinances = async (transactions: Transaction[], monthName: st
     return "A chave da API Gemini não está configurada.";
   }
 
+  // Load model preference from settings
+  let modelName = 'gemini-3.5-flash';
+  const stored = localStorage.getItem('lumina_app_settings');
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      if (parsed.geminiModel === 'pro') {
+        modelName = 'gemini-3.1-pro-preview';
+      }
+    } catch (e) {
+      console.error("Failed to parse gemini model setting", e);
+    }
+  }
+
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
   // Prepare data for prompt
@@ -38,7 +52,7 @@ export const analyzeFinances = async (transactions: Transaction[], monthName: st
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: modelName,
       contents: prompt,
     });
 
