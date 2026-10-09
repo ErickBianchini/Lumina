@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
           manifest: {
             id: '/',
             name: 'Lumina Finance',
-            short_name: 'Lumina',
+            short_name: 'Lumina Finance',
             description: 'Assuma o controle do seu futuro financeiro.',
             theme_color: '#0f172a',
             background_color: '#0f172a',
