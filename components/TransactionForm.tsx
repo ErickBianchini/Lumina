@@ -145,7 +145,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
       creditCardId: currentType === TransactionType.CREDIT_CARD_EXPENSE ? creditCardId : undefined,
       invoiceMonth: currentType === TransactionType.CREDIT_CARD_EXPENSE ? invoiceMonth : undefined,
       recurrence: finalRecurrence,
-      recurrenceCount,
+      recurrenceCount: finalRecurrence === 'none' ? undefined : recurrenceCount,
       isPaid
     };
 
@@ -282,13 +282,13 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
              Valor da {currentType === TransactionType.INCOME ? 'Receita' : currentType === TransactionType.EXPENSE ? 'Despesa' : 'Transferência'}
           </p>
           <div className="flex items-center justify-center w-full">
-            <span className={`text-4xl font-bold mr-3 ${getAmountColor()}`}>R$</span>
+            <span className={`text-2xl sm:text-3xl font-bold mr-2 ${getAmountColor()}`}>R$</span>
             <input
               type="text"
               value={amount}
               onChange={(e) => setAmount(formatCurrencyInput(e.target.value))}
               placeholder="0,00"
-              className={`w-full max-w-[200px] bg-transparent text-6xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300`}
+              className={`w-full max-w-[260px] bg-transparent text-4xl sm:text-5xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300`}
             />
           </div>
         </div>

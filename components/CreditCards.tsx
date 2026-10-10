@@ -20,7 +20,7 @@ const CreditCards: React.FC = () => {
   };
 
   return (
-    <div className="mb-24">
+    <div className="mb-2 md:mb-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold text-text-primary dark:text-text-primary-dark">Cartões de crédito</h3>
         <button 

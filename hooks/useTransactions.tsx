@@ -58,33 +58,50 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
   };
 
   const handleAddTransaction = async (t: Omit<Transaction, 'id'>) => {
-    const isInstallment = t.type === TransactionType.CREDIT_CARD_EXPENSE && t.recurrence === 'monthly' && t.recurrenceCount && t.recurrenceCount > 1;
+    const isRecurring = t.recurrence && t.recurrence !== 'none' && t.recurrenceCount && t.recurrenceCount > 1;
+    const recurrenceGroupId = isRecurring ? crypto.randomUUID() : undefined;
     
     const newTransaction: Transaction = { 
       ...t, 
       id: crypto.randomUUID(),
+      recurrenceId: recurrenceGroupId,
       createdAt: new Date().toISOString()
     };
     
     const generatedTransactions: Transaction[] = [newTransaction];
     
-    if (isInstallment && t.recurrenceCount) {
+    if (isRecurring && t.recurrenceCount) {
       const baseDate = parseISO(t.date);
       for (let i = 1; i < t.recurrenceCount; i++) {
-        let nextDate = addMonths(baseDate, i);
-        let nextInvoiceMonth = t.invoiceMonth;
+        let nextDate = baseDate;
+        if (t.recurrence === 'daily') {
+          nextDate = addDays(baseDate, i);
+        } else if (t.recurrence === 'weekly') {
+          nextDate = addDays(baseDate, i * 7);
+        } else if (t.recurrence === 'monthly') {
+          nextDate = addMonths(baseDate, i);
+        }
         
-        if (t.type === TransactionType.CREDIT_CARD_EXPENSE && t.invoiceMonth && t.recurrence === 'monthly') {
+        let nextInvoiceMonth = t.invoiceMonth;
+        if (t.type === TransactionType.CREDIT_CARD_EXPENSE && t.invoiceMonth) {
           const invoiceDate = parseISO(t.invoiceMonth + '-01');
           nextInvoiceMonth = format(addMonths(invoiceDate, i), 'yyyy-MM');
         }
         
+        const formattedDate = format(nextDate, 'yyyy-MM-dd');
+        const isFuture = isAfter(nextDate, new Date());
+        
+        const itemIsPaid = t.type === TransactionType.CREDIT_CARD_EXPENSE 
+          ? t.isPaid 
+          : (isFuture ? false : t.isPaid);
+
         generatedTransactions.push({
           ...newTransaction,
           id: crypto.randomUUID(),
-          date: format(nextDate, 'yyyy-MM-dd'),
+          date: formattedDate,
           invoiceMonth: nextInvoiceMonth,
-          description: `${t.description} (${i + 1}/${t.recurrenceCount})`
+          description: `${t.description} (${i + 1}/${t.recurrenceCount})`,
+          isPaid: itemIsPaid
         });
       }
       // Update first transaction description

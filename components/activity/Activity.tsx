@@ -56,13 +56,15 @@ const Activity = () => {
  if (transaction.type === TransactionType.CREDIT_CARD_EXPENSE && transaction.creditCardId) {
  updateCreditCardValue(transaction.creditCardId, -transaction.amount);
  } else if (transaction.accountId) {
- // Reverse the transaction effect on balance
- // If it was Income, subtract it. If Expense/Transfer, add it back.
+ // Reverse the transaction effect on balance ONLY if it was paid
+ const wasPaid = transaction.isPaid !== false;
+ if (wasPaid) {
  const adjustment = transaction.type === TransactionType.INCOME 
  ? -transaction.amount 
  : transaction.amount;
  
  updateAccountBalance(transaction.accountId, adjustment);
+ }
  }
  }
  handleDeleteTransaction(id);

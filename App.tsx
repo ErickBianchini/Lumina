@@ -41,6 +41,7 @@ import { AuthProvider } from './context/AuthContext';
 
 import { LanguageProvider } from './context/LanguageContext';
 import { Sidebar } from './components/Sidebar';
+import { SidebarProvider, useSidebar } from './context/SidebarContext';
 
 const GlobalTransactionForm: React.FC = () => {
   const { transactionType, editingTransaction } = useTransactions();
@@ -65,40 +66,44 @@ const ScrollToTop = () => {
   return null;
 };
 
-const ProtectedAppRoutes = () => (
-  <div className="min-h-screen bg-background dark:bg-background-dark">
-    <Sidebar />
-    <main className="md:pl-64 min-h-screen">
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/activity" element={<Activity />} />
-        <Route path="/menu" element={<Menu />} />
-        <Route path="/calendar" element={<Calendar />} />
-        <Route path="/cards" element={<Cards />} />
-        <Route path="/accounts" element={<Accounts />} />
-        <Route path="/accounts/:accountId" element={<AccountDetails />} />
-        <Route path="/accounts/:accountId/balance" element={<AccountBalanceDetails />} />
-        <Route path="/categories" element={<Categories />} />
-        <Route path="/tags" element={<Tags />} />
-        <Route path="/monthly-balance" element={<MonthlyBalance />} />
-        <Route path="/parcels" element={<Parcels />} />
-        <Route path="/goals" element={<Goals />} />
-        <Route path="/goals/:goalId" element={<GoalDetails />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/help" element={<Help />} />
-        <Route path="/about-app" element={<AboutApp />} />
-        <Route path="/calculator" element={<Calculator />} />
-        <Route path="/cards-settings" element={<HomeSettings />} />
-        <Route path="/performance" element={<Performance />} />
-        <Route path="/charts" element={<Charts />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/edit-profile" element={<EditProfile />} />
-      </Routes>
-    </main>
-    <GlobalTransactionForm />
-  </div>
-);
+const ProtectedAppRoutes = () => {
+  const { isCollapsed } = useSidebar();
+
+  return (
+    <div className="min-h-screen bg-background dark:bg-background-dark">
+      <Sidebar />
+      <main className={`min-h-screen transition-all duration-300 ${isCollapsed ? 'md:pl-20' : 'md:pl-64'}`}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/activity" element={<Activity />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/cards" element={<Cards />} />
+          <Route path="/accounts" element={<Accounts />} />
+          <Route path="/accounts/:accountId" element={<AccountDetails />} />
+          <Route path="/accounts/:accountId/balance" element={<AccountBalanceDetails />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/tags" element={<Tags />} />
+          <Route path="/monthly-balance" element={<MonthlyBalance />} />
+          <Route path="/parcels" element={<Parcels />} />
+          <Route path="/goals" element={<Goals />} />
+          <Route path="/goals/:goalId" element={<GoalDetails />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/about-app" element={<AboutApp />} />
+          <Route path="/calculator" element={<Calculator />} />
+          <Route path="/cards-settings" element={<HomeSettings />} />
+          <Route path="/performance" element={<Performance />} />
+          <Route path="/charts" element={<Charts />} />
+          <Route path="/chat" element={<Chat />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/edit-profile" element={<EditProfile />} />
+        </Routes>
+      </main>
+      <GlobalTransactionForm />
+    </div>
+  );
+};
 
 const App: React.FC = () => {
   return (
@@ -106,33 +111,35 @@ const App: React.FC = () => {
       <LanguageProvider>
       <ToastProvider>
         <AuthProvider>
-          <SettingsProvider>
-            <CreditCardProvider>
-              <TransactionsProvider>
-                <AccountProvider>
-                  <CategoryProvider>
-                    <GoalProvider>
-                      <ParcelProvider>
-                        <HashRouter>
-                          <ScrollToTop />
-                          <div className="min-h-screen bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark transition-colors duration-200">
-                            <Routes>
-                              <Route path="/login" element={<Login />} />
-                              <Route path="*" element={
-                                <ProtectedRoute>
-                                  <ProtectedAppRoutes />
-                                </ProtectedRoute>
-                              } />
-                            </Routes>
-                          </div>
-                        </HashRouter>
-                      </ParcelProvider>
-                    </GoalProvider>
-                  </CategoryProvider>
-                </AccountProvider>
-              </TransactionsProvider>
-            </CreditCardProvider>
-          </SettingsProvider>
+          <SidebarProvider>
+            <SettingsProvider>
+              <CreditCardProvider>
+                <TransactionsProvider>
+                  <AccountProvider>
+                    <CategoryProvider>
+                      <GoalProvider>
+                        <ParcelProvider>
+                          <HashRouter>
+                            <ScrollToTop />
+                            <div className="min-h-screen bg-background dark:bg-background-dark text-text-primary dark:text-text-primary-dark transition-colors duration-200">
+                              <Routes>
+                                <Route path="/login" element={<Login />} />
+                                <Route path="*" element={
+                                  <ProtectedRoute>
+                                    <ProtectedAppRoutes />
+                                  </ProtectedRoute>
+                                } />
+                              </Routes>
+                            </div>
+                          </HashRouter>
+                        </ParcelProvider>
+                      </GoalProvider>
+                    </CategoryProvider>
+                  </AccountProvider>
+                </TransactionsProvider>
+              </CreditCardProvider>
+            </SettingsProvider>
+          </SidebarProvider>
         </AuthProvider>
       </ToastProvider>
       </LanguageProvider>
