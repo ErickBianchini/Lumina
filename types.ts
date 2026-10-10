@@ -14,14 +14,17 @@ export interface Transaction {
   date: string; // ISO String
   type: TransactionType;
   accountId?: string;
+  originAccountId?: string;
+  destinationAccountId?: string;
   creditCardId?: string;
   invoiceMonth?: string; // e.g., "2024-05"
   tag?: string;
   notes?: string;
-  recurrence?: 'none' | 'daily' | 'weekly' | 'monthly';
+  recurrence?: 'none' | 'daily' | 'weekly' | 'monthly' | 'installments';
   recurrenceCount?: number;
   recurrenceId?: string;
   isPaid?: boolean;
+  createdAt?: string;
 }
 
 export interface GroupedTransactions {

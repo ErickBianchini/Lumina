@@ -17,6 +17,12 @@ import {
 } from 'lucide-react';
 import { useLanguage, Language } from '../context/LanguageContext';
 import { useSettings } from '../context/SettingsContext';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { collection, getDocs, writeBatch } from 'firebase/firestore';
+import { deleteUser } from 'firebase/auth';
+import { db, auth } from '../utils/firebase';
+import ConfirmDialog from './ConfirmDialog';
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -24,6 +30,107 @@ const Settings = () => {
   const { language, setLanguage, t } = useLanguage();
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
   const { geminiModel, setGeminiModel } = useSettings();
+  const { user, signOut } = useAuth();
+  const { showToast } = useToast();
+
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const clearUserDataFromFirestoreAndStorage = async () => {
+    const collectionsToClear = [
+      'transactions',
+      'accounts',
+      'creditCards',
+      'goals',
+      'parcels',
+      'categories',
+      'settings',
+      'tags',
+      'chat_messages'
+    ];
+
+    const storageKeysToClear = [
+      'lumina_finance_transactions_v3',
+      'lumina_finance_accounts_v3',
+      'lumina_credit_cards_v3',
+      'lumina_finance_goals_v3',
+      'lumina_parcels_tracker_v3',
+      'lumina_categories_v3',
+      'lumina_settings_v3',
+      'lumina_finance_tags_v3',
+      'lumina_chat_messages_v3'
+    ];
+
+    if (user) {
+      for (const colName of collectionsToClear) {
+        try {
+          const colPath = `users/${user.uid}/${colName}`;
+          const snapshot = await getDocs(collection(db, colPath));
+          if (!snapshot.empty) {
+            const batch = writeBatch(db);
+            snapshot.docs.forEach((docSnapshot) => {
+              batch.delete(docSnapshot.ref);
+            });
+            await batch.commit();
+          }
+        } catch (err) {
+          console.error(`Error clearing ${colName}:`, err);
+        }
+      }
+    }
+
+    storageKeysToClear.forEach((key) => {
+      localStorage.removeItem(key);
+      if (user) {
+        localStorage.setItem(`${key}_migrated_${user.uid}`, 'true');
+      }
+    });
+  };
+
+  const handleResetData = async () => {
+    setIsProcessing(true);
+    try {
+      await clearUserDataFromFirestoreAndStorage();
+      showToast(t('Todos os dados foram resetados com sucesso!'), 'success');
+      setIsResetModalOpen(false);
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } catch (error) {
+      console.error('Error resetting data:', error);
+      showToast(t('Erro ao resetar os dados. Tente novamente.'), 'error');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setIsProcessing(true);
+    try {
+      await clearUserDataFromFirestoreAndStorage();
+
+      if (auth.currentUser) {
+        await deleteUser(auth.currentUser);
+      } else {
+        await signOut();
+      }
+
+      showToast(t('Sua conta foi excluída com sucesso.'), 'success');
+      navigate('/login');
+    } catch (error: any) {
+      console.error('Error deleting account:', error);
+      if (error?.code === 'auth/requires-recent-login') {
+        showToast(t('Por segurança, faça login novamente para excluir a conta.'), 'error');
+      } else {
+        await signOut();
+        showToast(t('Conta desconectada.'), 'success');
+        navigate('/login');
+      }
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   const availableLanguages: { code: Language; label: string }[] = [
     { code: 'pt', label: 'Português' },
@@ -211,7 +318,11 @@ const Settings = () => {
               {t('CONTA')}
             </h2>
             <div className="bg-white dark:bg-white/5 rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/5">
-              <button className="w-full flex items-center justify-between p-4 border-b border-gray-100 dark:border-white/5 hover:bg-orange-50 dark:hover:bg-orange-950/20 transition-colors text-left">
+              <button 
+                onClick={() => setIsResetModalOpen(true)}
+                disabled={isProcessing}
+                className="w-full flex items-center justify-between p-4 border-b border-gray-100 dark:border-white/5 hover:bg-orange-50 dark:hover:bg-orange-950/20 transition-colors text-left disabled:opacity-50"
+              >
                 <div className="flex items-center gap-4 flex-1">
                   <div className="w-10 h-10 shrink-0 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
                     <RotateCcw className="w-5 h-5 text-orange-600 dark:text-orange-400" />
@@ -224,7 +335,11 @@ const Settings = () => {
                 <ChevronRight className="w-5 h-5 text-text-secondary dark:text-text-secondary-dark shrink-0" />
               </button>
 
-              <button className="w-full flex items-center justify-between p-4 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-left">
+              <button 
+                onClick={() => setIsDeleteAccountModalOpen(true)}
+                disabled={isProcessing}
+                className="w-full flex items-center justify-between p-4 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors text-left disabled:opacity-50"
+              >
                 <div className="flex items-center gap-4 flex-1">
                   <div className="w-10 h-10 shrink-0 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
                     <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400" />
@@ -279,6 +394,28 @@ const Settings = () => {
           </div>
         </div>
       )}
+
+      {/* Confirm Reset Modal */}
+      <ConfirmDialog
+        open={isResetModalOpen}
+        onOpenChange={setIsResetModalOpen}
+        title={t('Resetar meus dados')}
+        description={t('Tem certeza de que deseja apagar todas as suas movimentações, contas, cartões, categorias, metas e parcelamentos? Esta ação não poderá ser desfeita.')}
+        confirmText={t('Sim, limpar tudo')}
+        cancelText={t('Cancelar')}
+        onConfirm={handleResetData}
+      />
+
+      {/* Confirm Delete Account Modal */}
+      <ConfirmDialog
+        open={isDeleteAccountModalOpen}
+        onOpenChange={setIsDeleteAccountModalOpen}
+        title={t('Excluir minha conta')}
+        description={t('Tem certeza de que deseja excluir permanentemente sua conta e todos os dados associados?')}
+        confirmText={t('Sim, excluir conta')}
+        cancelText={t('Cancelar')}
+        onConfirm={handleDeleteAccount}
+      />
     </div>
   );
 };

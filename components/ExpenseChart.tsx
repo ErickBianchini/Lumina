@@ -3,7 +3,7 @@ import { useTransactions } from '../hooks/useTransactions';
 import { useCreditCards } from '../context/CreditCardContext';
 import { TransactionType } from '../types';
 import { startOfMonth, endOfMonth, isWithinInterval, parseISO, format } from 'date-fns';
-import { PieChart as PieIcon, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface ExpenseChartProps {
   currentDate: Date;
@@ -31,14 +31,9 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ currentDate }) => {
   
   const monthlyExpenses = allTransactions.filter(t => {
     if (t.type === TransactionType.CREDIT_CARD_EXPENSE && t.invoiceMonth) {
-      if (t.invoiceMonth === currentMonthStr) {
-        const card = creditCards.find(c => c.id === t.creditCardId);
-        return card?.paidInvoices?.[t.invoiceMonth] !== undefined;
-      }
-      return false;
+      return t.invoiceMonth === currentMonthStr;
     }
-    
-    if (t.type === TransactionType.EXPENSE && t.isPaid !== false) {
+    if (t.type === TransactionType.EXPENSE || t.type === TransactionType.CREDIT_CARD_EXPENSE) {
       const tDate = parseISO(t.date);
       return isWithinInterval(tDate, { start, end });
     }
@@ -62,8 +57,7 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ currentDate }) => {
     return (
       <div className="bg-white dark:bg-white/5 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800/80 mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-text-primary dark:text-text-primary-dark flex items-center gap-2">
-            <PieIcon className="w-5 h-5 text-primary" />
+          <h3 className="text-lg font-bold text-text-primary dark:text-text-primary-dark">
             Despesas por categoria
           </h3>
         </div>
@@ -79,13 +73,9 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ currentDate }) => {
   return (
     <div className="bg-white dark:bg-white/5 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800/80 mb-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold text-text-primary dark:text-text-primary-dark flex items-center gap-2">
-          <PieIcon className="w-5 h-5 text-primary" />
+        <h3 className="text-lg font-bold text-text-primary dark:text-text-primary-dark">
           Despesas por categoria
         </h3>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
-          Total: {total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-        </span>
       </div>
       
       {/* Side-by-side layout on Desktop / Large viewports */}
@@ -122,35 +112,27 @@ const ExpenseChart: React.FC<ExpenseChartProps> = ({ currentDate }) => {
               );
             })}
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-[10px] uppercase font-semibold text-text-secondary dark:text-text-secondary-dark tracking-wider">
-              Categorias
-            </span>
-            <span className="text-xl font-bold text-text-primary dark:text-text-primary-dark">
-              {data.length}
-            </span>
-          </div>
         </div>
 
         {/* Legend Breakdown */}
-        <div className="flex-1 w-full space-y-3">
+        <div className="flex-1 w-full space-y-1.5">
           {data.map((item, index) => {
             const percent = ((item.value / total) * 100).toFixed(1);
             return (
               <div 
                 key={item.name} 
-                className="flex items-center justify-between p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors text-sm"
+                className="flex items-center justify-between py-1.5 px-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors text-sm"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div 
-                    className="w-3 h-3 rounded-full shrink-0" 
+                    className="w-2.5 h-2.5 rounded-full shrink-0" 
                     style={{ backgroundColor: COLORS[index % COLORS.length] }} 
                   />
                   <span className="text-text-primary dark:text-text-primary-dark font-medium capitalize truncate">
                     {item.name}
                   </span>
                 </div>
-                <div className="flex items-center gap-4 shrink-0">
+                <div className="flex items-center gap-6 shrink-0">
                   <span className="font-semibold text-text-secondary dark:text-text-secondary-dark text-xs w-12 text-right">
                     {percent}%
                   </span>

@@ -17,7 +17,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useLanguage } from '../context/LanguageContext';
-import { useSidebar } from '../context/SidebarContext';
 import { Logo } from './Logo';
 
 export const Sidebar: React.FC = () => {
@@ -26,7 +25,9 @@ export const Sidebar: React.FC = () => {
   const { user, signOut } = useAuth();
   const { profileImage } = useSettings();
   const { t } = useLanguage();
-  const { isCollapsed, toggleSidebar } = useSidebar();
+  const [isCollapsed, setIsCollapsed] = React.useState(false);
+
+  const toggleSidebar = () => setIsCollapsed(prev => !prev);
 
   const isActive = (path: string) => {
     if (path === '/') {

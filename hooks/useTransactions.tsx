@@ -3,6 +3,7 @@ import { useFirestoreCollection } from './useFirestoreCollection';
 import { Transaction, TransactionType, GroupedTransactions, MonthBalance } from '../types';
 import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval, addMonths, subMonths, compareDesc, isSameDay, addDays, isAfter } from 'date-fns';
 import { useCreditCards } from '../context/CreditCardContext';
+import { useAccounts } from '../context/AccountContext';
 
 interface TransactionsContextType {
   transactions: GroupedTransactions[];
@@ -42,6 +43,8 @@ interface TransactionsProviderProps {
 
 export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ children }) => {
   const { data: allTransactions, add, update, remove } = useFirestoreCollection<Transaction>('transactions', STORAGE_KEY);
+  const { creditCards, updateCreditCardValue } = useCreditCards();
+  const { updateAccountBalance } = useAccounts();
   
   const [currentDate, setCurrentDate] = useState(new Date());
   const [transactionType, setTransactionType] = useState<TransactionType | null>(null);
@@ -58,54 +61,51 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
   };
 
   const handleAddTransaction = async (t: Omit<Transaction, 'id'>) => {
-    const isRecurring = t.recurrence && t.recurrence !== 'none' && t.recurrenceCount && t.recurrenceCount > 1;
-    const recurrenceGroupId = isRecurring ? crypto.randomUUID() : undefined;
+    const hasRecurrence = t.recurrence && t.recurrence !== 'none' && t.recurrenceCount && t.recurrenceCount > 1;
+    const recurrenceGroupId = hasRecurrence ? crypto.randomUUID() : undefined;
     
-    const newTransaction: Transaction = { 
-      ...t, 
-      id: crypto.randomUUID(),
-      recurrenceId: recurrenceGroupId,
-      createdAt: new Date().toISOString()
-    };
+    const generatedTransactions: Transaction[] = [];
     
-    const generatedTransactions: Transaction[] = [newTransaction];
-    
-    if (isRecurring && t.recurrenceCount) {
+    if (hasRecurrence && t.recurrenceCount) {
       const baseDate = parseISO(t.date);
-      for (let i = 1; i < t.recurrenceCount; i++) {
+      const count = t.recurrenceCount;
+      const baseDescription = t.description;
+
+      for (let i = 0; i < count; i++) {
         let nextDate = baseDate;
         if (t.recurrence === 'daily') {
           nextDate = addDays(baseDate, i);
         } else if (t.recurrence === 'weekly') {
           nextDate = addDays(baseDate, i * 7);
-        } else if (t.recurrence === 'monthly') {
+        } else if (t.recurrence === 'monthly' || t.recurrence === 'installments') {
           nextDate = addMonths(baseDate, i);
         }
-        
+
         let nextInvoiceMonth = t.invoiceMonth;
         if (t.type === TransactionType.CREDIT_CARD_EXPENSE && t.invoiceMonth) {
           const invoiceDate = parseISO(t.invoiceMonth + '-01');
           nextInvoiceMonth = format(addMonths(invoiceDate, i), 'yyyy-MM');
         }
-        
-        const formattedDate = format(nextDate, 'yyyy-MM-dd');
-        const isFuture = isAfter(nextDate, new Date());
-        
-        const itemIsPaid = t.type === TransactionType.CREDIT_CARD_EXPENSE 
-          ? t.isPaid 
-          : (isFuture ? false : t.isPaid);
+
+        const isFuture = i > 0;
 
         generatedTransactions.push({
-          ...newTransaction,
+          ...t,
           id: crypto.randomUUID(),
-          date: formattedDate,
+          recurrenceId: recurrenceGroupId,
+          date: format(nextDate, 'yyyy-MM-dd'),
           invoiceMonth: nextInvoiceMonth,
-          description: `${t.description} (${i + 1}/${t.recurrenceCount})`,
-          isPaid: itemIsPaid
+          description: count > 1 ? `${baseDescription} (${i + 1}/${count})` : baseDescription,
+          isPaid: t.type === TransactionType.CREDIT_CARD_EXPENSE ? t.isPaid : (isFuture ? false : (t.isPaid ?? true)),
+          createdAt: new Date().toISOString()
         });
       }
-      // Update first transaction description
-      generatedTransactions[0].description = `${t.description} (1/${t.recurrenceCount})`;
+    } else {
+      generatedTransactions.push({ 
+        ...t, 
+        id: crypto.randomUUID(),
+        createdAt: new Date().toISOString()
+      });
     }
     
     for (const trans of generatedTransactions) {
@@ -122,7 +122,21 @@ export const TransactionsProvider: React.FC<TransactionsProviderProps> = ({ chil
   };
 
   const handleDeleteTransaction = async (id: string) => {
-    await remove(id);
+    const transToDelete = allTransactions.find(t => t.id === id);
+    if (transToDelete) {
+      const wasPaid = transToDelete.isPaid !== false;
+      if (wasPaid) {
+        if (transToDelete.type === TransactionType.CREDIT_CARD_EXPENSE && transToDelete.creditCardId) {
+          await updateCreditCardValue(transToDelete.creditCardId, -transToDelete.amount);
+        } else if (transToDelete.accountId) {
+          const revertAmount = transToDelete.type === TransactionType.INCOME 
+            ? -transToDelete.amount 
+            : transToDelete.amount; 
+          await updateAccountBalance(transToDelete.accountId, revertAmount);
+        }
+      }
+      await remove(id);
+    }
   };
 
   const calculateMonthlyBalance = (transactions: Transaction[], date: Date): MonthBalance => {

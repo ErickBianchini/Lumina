@@ -10,7 +10,7 @@ const GoalDetails = () => {
  const navigate = useNavigate();
  const { goals, updateGoal, deleteGoal } = useGoals();
  
- const goal = goals.find(g => g.id === Number(goalId));
+ const goal = goals.find(g => g.id === goalId);
 
  const formatCurrency = (value: number) => {
  return value.toLocaleString('pt-BR', {

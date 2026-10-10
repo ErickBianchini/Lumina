@@ -33,22 +33,27 @@ const Header: React.FC<HeaderProps> = ({ currentDate = new Date() }) => {
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-gray-100 dark:divide-gray-800/60">
         {visibleAccounts.map(account => {
           const displayBalance = getHistoricalBalance(account.balance, currentDate, account.id);
           return (
           <div 
             key={account.id} 
             onClick={() => navigate(`/accounts/${account.id}`)}
-            className="flex items-center justify-between bg-white dark:bg-white/5 p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+            className="flex items-center justify-between py-3 px-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl transition-all cursor-pointer group"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm">
                 <AccountAvatar account={account} size={40} shape="circulo" />
               </div>
-              <span className="font-medium text-text-primary dark:text-text-primary-dark group-hover:text-primary transition-colors">
-                {account.name}
-              </span>
+              <div className="flex flex-col">
+                <span className="font-medium text-text-primary dark:text-text-primary-dark group-hover:text-primary transition-colors">
+                  {account.name}
+                </span>
+                <span className="text-xs text-text-secondary dark:text-text-secondary-dark">
+                  {account.type || 'Conta'}
+                </span>
+              </div>
             </div>
             <span className="font-semibold text-text-primary dark:text-text-primary-dark">
               {displayBalance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}

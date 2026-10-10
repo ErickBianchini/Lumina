@@ -26,8 +26,7 @@ const Activity = () => {
  getHistoricalBalance
  } = useTransactions();
  
- const { accounts, updateAccountBalance } = useAccounts();
- const { updateCreditCardValue } = useCreditCards();
+ const { accounts } = useAccounts();
 
  // Determine if viewing a past month to show closing balance
  const now = new Date();
@@ -51,22 +50,6 @@ const Activity = () => {
  };
 
  const handleTransactionDelete = (id: string) => {
- const transaction = allTransactions.find(t => t.id === id);
- if (transaction) {
- if (transaction.type === TransactionType.CREDIT_CARD_EXPENSE && transaction.creditCardId) {
- updateCreditCardValue(transaction.creditCardId, -transaction.amount);
- } else if (transaction.accountId) {
- // Reverse the transaction effect on balance ONLY if it was paid
- const wasPaid = transaction.isPaid !== false;
- if (wasPaid) {
- const adjustment = transaction.type === TransactionType.INCOME 
- ? -transaction.amount 
- : transaction.amount;
- 
- updateAccountBalance(transaction.accountId, adjustment);
- }
- }
- }
  handleDeleteTransaction(id);
  };
 
