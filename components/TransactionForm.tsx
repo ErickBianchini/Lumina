@@ -117,7 +117,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
     }
   }, [creditCardId, currentType, creditCards, editTransaction]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || !description || !category) return;
     if (currentType !== TransactionType.CREDIT_CARD_EXPENSE && !accountId) return;
@@ -149,55 +149,60 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
       isPaid
     };
 
-    if (editTransaction) {
-      // Reverse old impact
-      const wasPaid = editTransaction.isPaid !== false;
-      if (wasPaid) {
-        if (editTransaction.type === TransactionType.CREDIT_CARD_EXPENSE && editTransaction.creditCardId) {
-          updateCreditCardValue(editTransaction.creditCardId, -editTransaction.amount);
-        } else if (editTransaction.accountId) {
-          const oldAmount = editTransaction.type === TransactionType.INCOME 
-            ? -editTransaction.amount 
-            : editTransaction.amount; 
-          
-          updateAccountBalance(editTransaction.accountId, oldAmount);
+    try {
+      if (editTransaction) {
+        // Reverse old impact
+        const wasPaid = editTransaction.isPaid !== false;
+        if (wasPaid) {
+          if (editTransaction.type === TransactionType.CREDIT_CARD_EXPENSE && editTransaction.creditCardId) {
+            updateCreditCardValue(editTransaction.creditCardId, -editTransaction.amount);
+          } else if (editTransaction.accountId) {
+            const oldAmount = editTransaction.type === TransactionType.INCOME 
+              ? -editTransaction.amount 
+              : editTransaction.amount; 
+            
+            updateAccountBalance(editTransaction.accountId, oldAmount);
+          }
         }
+
+        // Apply new impact
+        if (isPaid) {
+          if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
+            updateCreditCardValue(creditCardId, finalAmount);
+          } else {
+            const newAmount = currentType === TransactionType.INCOME 
+              ? finalAmount 
+              : -finalAmount; 
+            
+            updateAccountBalance(accountId, newAmount);
+          }
+        }
+
+        await handleEditTransaction({ ...transactionData, id: editTransaction.id });
+        showToast('Movimentação atualizada!', 'success');
+      } else {
+        // Apply new impact
+        if (isPaid) {
+          if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
+            updateCreditCardValue(creditCardId, finalAmount);
+          } else {
+            const impactAmount = currentType === TransactionType.INCOME 
+              ? finalAmount 
+              : -finalAmount; 
+      
+            updateAccountBalance(accountId, impactAmount);
+          }
+        }
+        await handleAddTransaction(transactionData);
+        showToast('Nova movimentação adicionada!', 'success');
       }
 
-      // Apply new impact
-      if (isPaid) {
-        if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-          updateCreditCardValue(creditCardId, finalAmount);
-        } else {
-          const newAmount = currentType === TransactionType.INCOME 
-            ? finalAmount 
-            : -finalAmount; 
-          
-          updateAccountBalance(accountId, newAmount);
-        }
+      if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
+        navigate('/cards');
       }
-
-      handleEditTransaction({ ...transactionData, id: editTransaction.id });
-      showToast('Movimentação atualizada!', 'success');
-    } else {
-      // Apply new impact
-      if (isPaid) {
-        if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-          updateCreditCardValue(creditCardId, finalAmount);
-        } else {
-          const impactAmount = currentType === TransactionType.INCOME 
-            ? finalAmount 
-            : -finalAmount; 
-    
-          updateAccountBalance(accountId, impactAmount);
-        }
-      }
-      handleAddTransaction(transactionData);
-      showToast('Nova movimentação adicionada!', 'success');
-    }
-
-    if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-      navigate('/cards');
+    } catch (err) {
+      console.error('Error saving transaction:', err);
+      showToast('Erro ao salvar movimentação. Tente novamente.', 'error');
     }
   };
 
