@@ -50,6 +50,16 @@ service cloud.firestore {
         allow list: if isOwner(userId);
         allow get, create, update, delete: if isOwner(userId) && isValidId(docId);
       }
+      
+      match /tags/{tagId} {
+        allow list: if isOwner(userId);
+        allow get, create, update, delete: if isOwner(userId) && isValidId(tagId);
+      }
+      
+      match /chat_messages/{messageId} {
+        allow list: if isOwner(userId);
+        allow get, create, update, delete: if isOwner(userId) && isValidId(messageId);
+      }
     }
   }
 }

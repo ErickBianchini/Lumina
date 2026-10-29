@@ -3,7 +3,7 @@ import { ChevronDown, Activity as ActivityIcon, ListFilter, Check, TrendingUp, T
 import { MonthBalance } from '../../types';
 import MonthSelector from './MonthSelector';
 import { useCategoryContext } from '../../context/CategoryContext';
-import { getCategoryColor } from '../../utils/transactionUtils';
+import { getCategoryColor, renderCategoryIcon, getCategoryIconName } from '../../utils/transactionUtils';
 
 interface ActivityHeaderProps {
   currentDate: Date;
@@ -176,9 +176,13 @@ const ActivityHeader: React.FC<ActivityHeaderProps> = ({
                             >
                                 <div className="flex items-center gap-3 overflow-hidden">
                                     <div 
-                                    className={`w-3 h-3 rounded-full shrink-0 ${!cat.color ? extractColor(getCategoryColor(cat.name)) : ''}`}
-                                     style={cat.color ? { backgroundColor: cat.color } : {}}
-                                    />
+                                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${!cat.color ? getCategoryColor(cat.name) : ''}`}
+                                      style={cat.color ? { backgroundColor: `${cat.color}33`, color: cat.color } : undefined}
+                                    >
+                                      {cat.icon
+                                        ? renderCategoryIcon(cat.icon, '', 14)
+                                        : renderCategoryIcon(getCategoryIconName(cat.name), '', 14)}
+                                    </div>
                                     <span className="truncate">{cat.name}</span>
                                 </div>
                                 {currentFilter === cat.name && <Check size={16} />}

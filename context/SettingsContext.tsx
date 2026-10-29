@@ -3,6 +3,8 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../utils/firebase';
 import { useAuth } from './AuthContext';
 
+export type CreditCardTheme = 'colorful' | 'default';
+
 interface SettingsContextType {
   showExpenseChart: boolean;
   setShowExpenseChart: (show: boolean) => void;
@@ -10,6 +12,8 @@ interface SettingsContextType {
   setShowCreditCards: (show: boolean) => void;
   showTransactionSummary: boolean;
   setShowTransactionSummary: (show: boolean) => void;
+  creditCardTheme: CreditCardTheme;
+  setCreditCardTheme: (theme: CreditCardTheme) => void;
   profileImage: string | null;
   setProfileImage: (image: string | null) => void;
   geminiModel: 'flash' | 'pro';
@@ -24,6 +28,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [showExpenseChart, setShowExpenseChart] = useState(true);
   const [showCreditCards, setShowCreditCards] = useState(true);
   const [showTransactionSummary, setShowTransactionSummary] = useState(true);
+  const [creditCardTheme, setCreditCardTheme] = useState<CreditCardTheme>('colorful');
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [geminiModel, setGeminiModel] = useState<'flash' | 'pro'>('flash');
   const [isLoaded, setIsLoaded] = useState(false);
@@ -38,6 +43,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         if (parsed.showExpenseChart !== undefined) setShowExpenseChart(parsed.showExpenseChart);
         if (parsed.showCreditCards !== undefined) setShowCreditCards(parsed.showCreditCards);
         if (parsed.showTransactionSummary !== undefined) setShowTransactionSummary(parsed.showTransactionSummary);
+        if (parsed.creditCardTheme === 'colorful' || parsed.creditCardTheme === 'default') {
+          setCreditCardTheme(parsed.creditCardTheme);
+        }
         if (parsed.profileImage !== undefined) setProfileImage(parsed.profileImage);
         if (parsed.geminiModel !== undefined) setGeminiModel(parsed.geminiModel);
       } catch (e) {
@@ -52,6 +60,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           if (parsed.showExpenseChart !== undefined) setShowExpenseChart(parsed.showExpenseChart);
           if (parsed.showCreditCards !== undefined) setShowCreditCards(parsed.showCreditCards);
           if (parsed.showTransactionSummary !== undefined) setShowTransactionSummary(parsed.showTransactionSummary);
+          if (parsed.creditCardTheme === 'colorful' || parsed.creditCardTheme === 'default') {
+            setCreditCardTheme(parsed.creditCardTheme);
+          }
           if (parsed.profileImage !== undefined) setProfileImage(parsed.profileImage);
           if (parsed.geminiModel !== undefined) setGeminiModel(parsed.geminiModel);
         } else if (stored && !localStorage.getItem(STORAGE_KEY + '_migrated_' + user.uid)) {
@@ -77,6 +88,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       showExpenseChart,
       showCreditCards,
       showTransactionSummary,
+      creditCardTheme,
       profileImage,
       geminiModel
     };
@@ -93,7 +105,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
       });
     }
-  }, [showExpenseChart, showCreditCards, showTransactionSummary, profileImage, geminiModel, isLoaded, user]);
+  }, [showExpenseChart, showCreditCards, showTransactionSummary, creditCardTheme, profileImage, geminiModel, isLoaded, user]);
 
   return (
     <SettingsContext.Provider value={{
@@ -103,6 +115,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
       setShowCreditCards,
       showTransactionSummary,
       setShowTransactionSummary,
+      creditCardTheme,
+      setCreditCardTheme,
       profileImage,
       setProfileImage,
       geminiModel,

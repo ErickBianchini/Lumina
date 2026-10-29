@@ -19,9 +19,10 @@ import { useLanguage, Language } from '../context/LanguageContext';
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { collection, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocs, writeBatch } from 'firebase/firestore';
 import { deleteUser } from 'firebase/auth';
 import { db, auth } from '../utils/firebase';
+import { defaultCategories, CATEGORIES_STORAGE_KEY } from '../context/CategoryContext';
 import ConfirmDialog from './ConfirmDialog';
 
 const Settings = () => {
@@ -37,7 +38,7 @@ const Settings = () => {
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const clearUserDataFromFirestoreAndStorage = async () => {
+  const clearUserDataFromFirestoreAndStorage = async (keepDefaultCategories: boolean = true) => {
     const collectionsToClear = [
       'transactions',
       'accounts',
@@ -62,12 +63,26 @@ const Settings = () => {
       'lumina_chat_messages_v3'
     ];
 
+    const defaultCategoryIds = new Set(defaultCategories.map((c) => c.id));
+
     if (user) {
       for (const colName of collectionsToClear) {
         try {
           const colPath = `users/${user.uid}/${colName}`;
           const snapshot = await getDocs(collection(db, colPath));
-          if (!snapshot.empty) {
+
+          if (colName === 'categories' && keepDefaultCategories) {
+            const batch = writeBatch(db);
+            snapshot.docs.forEach((docSnapshot) => {
+              if (!defaultCategoryIds.has(docSnapshot.id)) {
+                batch.delete(docSnapshot.ref);
+              }
+            });
+            defaultCategories.forEach((cat) => {
+              batch.set(doc(db, colPath, cat.id), cat);
+            });
+            await batch.commit();
+          } else if (!snapshot.empty) {
             const batch = writeBatch(db);
             snapshot.docs.forEach((docSnapshot) => {
               batch.delete(docSnapshot.ref);
@@ -86,12 +101,21 @@ const Settings = () => {
         localStorage.setItem(`${key}_migrated_${user.uid}`, 'true');
       }
     });
+
+    if (keepDefaultCategories) {
+      localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(defaultCategories));
+      if (user) {
+        localStorage.setItem(`${CATEGORIES_STORAGE_KEY}_migrated_${user.uid}`, 'true');
+      }
+    } else {
+      localStorage.removeItem(CATEGORIES_STORAGE_KEY);
+    }
   };
 
   const handleResetData = async () => {
     setIsProcessing(true);
     try {
-      await clearUserDataFromFirestoreAndStorage();
+      await clearUserDataFromFirestoreAndStorage(true);
       showToast(t('Todos os dados foram resetados com sucesso!'), 'success');
       setIsResetModalOpen(false);
       setTimeout(() => {
@@ -108,7 +132,7 @@ const Settings = () => {
   const handleDeleteAccount = async () => {
     setIsProcessing(true);
     try {
-      await clearUserDataFromFirestoreAndStorage();
+      await clearUserDataFromFirestoreAndStorage(false);
 
       if (auth.currentUser) {
         await deleteUser(auth.currentUser);

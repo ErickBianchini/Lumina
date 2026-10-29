@@ -21,63 +21,103 @@ const Menu = () => {
  const { profileImage } = useSettings();
  const { user, signOut } = useAuth();
  
- const menuItems = [{
- icon: User,
- text: "Editar perfil",
- onClick: () => navigate("/edit-profile")
- }, {
- icon: Building2,
- text: "Contas",
- onClick: () => navigate("/accounts")
- }, {
- icon: CreditCard,
- text: "Cartão de crédito",
- onClick: () => navigate("/cards")
- }, {
- icon: Bookmark,
- text: "Categorias",
- onClick: () => navigate("/categories")
- }, {
- icon: Tag,
- text: "Tags",
- onClick: () => navigate("/tags")
- }, {
- icon: Layers,
- text: "Parcelas",
- onClick: () => navigate("/parcels")
- }, {
- icon: Target,
- text: "Minhas metas",
- onClick: () => navigate("/goals")
- }, {
- icon: BarChart3,
- text: "Gráficos",
- onClick: () => navigate("/charts")
- }, {
- icon: TrendingUp,
- text: "Meu Desempenho",
- onClick: () => navigate("/performance")
- }, {
- icon: Scale,
- text: "Balanço mensal",
- onClick: () => navigate("/monthly-balance")
- }, {
- icon: Calendar,
- text: "Calendário",
- onClick: () => navigate("/calendar")
- }, {
- icon: FileDown,
- text: "Exportar relatório",
- onClick: () => navigate("/export-data")
- }, {
- icon: LayoutDashboard,
- text: "Cards da tela inicial",
- onClick: () => navigate("/cards-settings")
- }, {
- icon: Calculator,
- text: "Calculadoras",
- onClick: () => navigate("/calculator")
- }];
+ const menuSections = [
+  {
+   title: "Finanças",
+   items: [
+    {
+     icon: Building2,
+     text: "Contas",
+     onClick: () => navigate("/accounts")
+    },
+    {
+     icon: CreditCard,
+     text: "Cartão de crédito",
+     onClick: () => navigate("/cards")
+    },
+    {
+     icon: Bookmark,
+     text: "Categorias",
+     onClick: () => navigate("/categories")
+    },
+    {
+     icon: Tag,
+     text: "Tags",
+     onClick: () => navigate("/tags")
+    },
+    {
+     icon: Layers,
+     text: "Parcelas",
+     onClick: () => navigate("/parcels")
+    },
+    {
+     icon: Target,
+     text: "Minhas metas",
+     onClick: () => navigate("/goals")
+    }
+   ]
+  },
+  {
+   title: "Análises e Relatórios",
+   items: [
+    {
+     icon: BarChart3,
+     text: "Gráficos",
+     onClick: () => navigate("/charts")
+    },
+    {
+     icon: TrendingUp,
+     text: "Meu Desempenho",
+     onClick: () => navigate("/performance")
+    },
+    {
+     icon: Scale,
+     text: "Balanço mensal",
+     onClick: () => navigate("/monthly-balance")
+    },
+    {
+     icon: Calendar,
+     text: "Calendário",
+     onClick: () => navigate("/calendar")
+    },
+    {
+     icon: FileDown,
+     text: "Exportar relatório",
+     onClick: () => navigate("/export-data")
+    }
+   ]
+  },
+  {
+   title: "Ferramentas e Personalização",
+   items: [
+    {
+     icon: LayoutDashboard,
+     text: "Cards da tela inicial",
+     onClick: () => navigate("/cards-settings")
+    },
+    {
+     icon: Calculator,
+     text: "Calculadoras",
+     onClick: () => navigate("/calculator")
+    }
+   ]
+  },
+  {
+   title: "Conta e Aplicativo",
+   items: [
+    {
+     icon: User,
+     text: "Editar perfil",
+     onClick: () => navigate("/edit-profile")
+    },
+    {
+     icon: Info,
+     text: "Sobre",
+     onClick: () => setActiveTab("SOBRE")
+    }
+   ]
+  }
+ ];
  
  const aboutItems = [{
  icon: Shield,
@@ -134,28 +174,42 @@ const Menu = () => {
  </div>
 
  {/* Menu Items */}
- {activeTab === "GERENCIAR" && <div className="p-4 space-y-4 max-w-lg mx-auto md:grid md:grid-cols-2 md:gap-4 md:space-y-0 md:max-w-none px-0">
- {menuItems.map((item, index) => <button key={index} onClick={item.onClick} className="flex items-center gap-4 w-full p-4 rounded-2xl bg-white dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shadow-sm">
- <item.icon className="w-6 h-6 text-text-secondary dark:text-text-secondary-dark" />
- <span className="text-text-primary dark:text-text-primary-dark">
- {t(item.text)}
- </span>
- </button>)}
- 
- <button onClick={() => setActiveTab("SOBRE")} className="flex items-center gap-4 w-full p-4 rounded-2xl bg-white dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shadow-sm">
- <Info className="w-6 h-6 text-text-secondary dark:text-text-secondary-dark" />
- <span className="text-text-primary dark:text-text-primary-dark">
- Sobre
- </span>
- </button>
-
- <button onClick={handleLogout} className="flex items-center gap-4 w-full p-4 rounded-2xl bg-white dark:bg-white/5 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors shadow-sm">
- <LogOut className="w-6 h-6 text-red-500" />
- <span className="text-red-500 font-medium">
- Sair
- </span>
- </button>
- </div>}
+ {activeTab === "GERENCIAR" && (
+ <div className="p-4 space-y-6 max-w-lg mx-auto md:max-w-none px-0">
+  {menuSections.map((section, sectionIdx) => (
+   <div key={sectionIdx} className="space-y-3">
+    <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary dark:text-text-secondary-dark px-1">
+     {t(section.title)}
+    </h2>
+    <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+     {section.items.map((item, index) => (
+      <button
+       key={index}
+       onClick={item.onClick}
+       className="flex items-center gap-4 w-full p-4 rounded-2xl bg-white dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shadow-sm"
+      >
+       <item.icon className="w-6 h-6 text-text-secondary dark:text-text-secondary-dark" />
+       <span className="text-text-primary dark:text-text-primary-dark">
+        {t(item.text)}
+       </span>
+      </button>
+     ))}
+     {section.title === "Conta e Aplicativo" && (
+      <button
+       onClick={handleLogout}
+       className="flex items-center gap-4 w-full p-4 rounded-2xl bg-white dark:bg-white/5 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors shadow-sm"
+      >
+       <LogOut className="w-6 h-6 text-red-500" />
+       <span className="text-red-500 font-medium">
+        Sair
+       </span>
+      </button>
+     )}
+    </div>
+   </div>
+  ))}
+ </div>
+ )}
 
  {activeTab === "SOBRE" && <div className="p-4 space-y-4 max-w-lg mx-auto px-0 animate-in slide-in-from-right-4 duration-300">
  <button onClick={() => setActiveTab("GERENCIAR")} className="flex items-center gap-2 mb-2 text-primary font-medium hover:opacity-80 transition-opacity">

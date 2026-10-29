@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, LayoutDashboard, CreditCard, PieChart, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, CreditCard, PieChart, Eye, EyeOff, Palette } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { useAccounts } from '../context/AccountContext';
 import { AccountAvatar } from './transaction/BankIcons';
@@ -19,6 +19,7 @@ const HomeSettings: React.FC = () => {
  const { 
  showExpenseChart, setShowExpenseChart,
  showCreditCards, setShowCreditCards,
+ creditCardTheme, setCreditCardTheme,
  showTransactionSummary
  // setShowTransactionSummary could be added here if we wanted to toggle the summary cards too
  } = useSettings();
@@ -57,7 +58,7 @@ const HomeSettings: React.FC = () => {
  <Switch checked={showExpenseChart} onCheckedChange={setShowExpenseChart} />
  </div>
 
- <div className="flex items-center justify-between p-4">
+ <div className={`flex items-center justify-between p-4 ${showCreditCards ? 'border-b border-gray-100 dark:border-gray-800' : ''}`}>
  <div className="flex items-center gap-3">
  <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-xl text-purple-600 dark:text-purple-400">
  <CreditCard size={20} />
@@ -69,6 +70,48 @@ const HomeSettings: React.FC = () => {
  </div>
  <Switch checked={showCreditCards} onCheckedChange={setShowCreditCards} />
  </div>
+
+ {showCreditCards && (
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+ <div className="flex items-center gap-3">
+ <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl text-emerald-600 dark:text-emerald-400">
+ <Palette size={20} />
+ </div>
+ <div>
+ <p className="font-medium text-text-primary dark:text-text-primary-dark">Aparência dos Cartões</p>
+ <p className="text-xs text-text-secondary dark:text-text-secondary-dark">
+ {creditCardTheme === 'colorful'
+ ? 'Cores personalizadas conforme cada banco'
+ : 'Cor padrão (clara no modo claro e preta no modo escuro)'}
+ </p>
+ </div>
+ </div>
+ <div className="flex bg-gray-100 dark:bg-zinc-800 p-1 rounded-xl self-end sm:self-auto shrink-0">
+ <button
+ type="button"
+ onClick={() => setCreditCardTheme('colorful')}
+ className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+ creditCardTheme === 'colorful'
+ ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-sm'
+ : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+ }`}
+ >
+ Colorido
+ </button>
+ <button
+ type="button"
+ onClick={() => setCreditCardTheme('default')}
+ className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+ creditCardTheme === 'default'
+ ? 'bg-white dark:bg-zinc-900 text-text-primary dark:text-text-primary-dark shadow-sm'
+ : 'text-text-secondary dark:text-text-secondary-dark hover:text-text-primary'
+ }`}
+ >
+ Padrão
+ </button>
+ </div>
+ </div>
+ )}
 
  </div>
  </section>

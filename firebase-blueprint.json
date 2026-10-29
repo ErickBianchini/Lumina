@@ -95,6 +95,28 @@
         "showTransactionSummary": { "type": "boolean" },
         "profileImage": { "type": "string" }
       }
+    },
+    "tag": {
+      "title": "Tag",
+      "description": "User transaction tag",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" }
+      }
+    },
+    "chatMessage": {
+      "title": "ChatMessage",
+      "description": "User chat message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "role": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string" }
+      }
     }
   },
   "firestore": {
@@ -122,9 +144,17 @@
       "schema": { "$ref": "#/entities/transaction" },
       "description": "User transactions"
     },
-    "users/{userId}/settings/main": {
+    "users/{userId}/settings/{docId}": {
       "schema": { "$ref": "#/entities/settings" },
       "description": "User settings"
+    },
+    "users/{userId}/tags/{tagId}": {
+      "schema": { "$ref": "#/entities/tag" },
+      "description": "User transaction tags"
+    },
+    "users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/chatMessage" },
+      "description": "User chat messages"
     }
   }
 }

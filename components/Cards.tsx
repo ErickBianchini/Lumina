@@ -131,6 +131,7 @@ const Cards = () => {
  usedLimitValue={usedLimitValue}
  limitValue={limitValue} 
  dueDate={formatInvoiceMonth(currentInvoiceMonth, card.dueDay)} 
+ invoiceMonth={currentInvoiceMonth}
  accountName={account?.name}
  onDelete={handleDeleteCard}
  />
@@ -163,6 +164,7 @@ const Cards = () => {
  currentValue={inv.total} 
  limitValue={inv.limitValue} 
  dueDate={formatInvoiceMonth(inv.invoiceMonth, inv.card.dueDay)} 
+ invoiceMonth={inv.invoiceMonth}
  accountName={inv.accountName}
  isClosedInvoice={true}
  paidDate={paidDate}

@@ -11,7 +11,8 @@ const BottomNav: React.FC = () => {
   const { setIsAddMenuOpen, isAddMenuOpen } = useTransactions();
   const { t } = useLanguage();
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) =>
+    path === '/cards' ? location.pathname.startsWith('/cards') : location.pathname === path;
 
   return (
     <>

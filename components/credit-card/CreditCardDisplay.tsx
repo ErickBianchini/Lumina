@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getBrandIcon } from './BrandIcons';
 import { Trash2, Clock } from 'lucide-react';
 
@@ -10,6 +11,7 @@ interface CreditCardDisplayProps {
   usedLimitValue?: number;
   limitValue: number;
   dueDate: string;
+  invoiceMonth?: string;
   accountName?: string;
   onDelete?: (id: string) => void;
   isClosedInvoice?: boolean;
@@ -25,17 +27,26 @@ const CreditCardDisplay: React.FC<CreditCardDisplayProps> = ({
   usedLimitValue,
   limitValue,
   dueDate,
+  invoiceMonth,
   accountName,
   onDelete,
   isClosedInvoice,
   paidDate,
   onPayInvoice
 }) => {
+  const navigate = useNavigate();
   const limitToUse = usedLimitValue !== undefined ? usedLimitValue : currentValue;
   const percent = Math.min(100, (limitToUse / limitValue) * 100);
 
+  const handleCardClick = () => {
+    navigate(invoiceMonth ? `/cards/${cardId}?month=${invoiceMonth}` : `/cards/${cardId}`);
+  };
+
   return (
-    <div className="bg-white dark:bg-white/5 rounded-2xl p-5 mb-4 shadow-sm border border-gray-100 dark:border-gray-800 relative overflow-hidden transition-colors group">
+    <div 
+      onClick={handleCardClick}
+      className="bg-white dark:bg-white/5 rounded-2xl p-5 mb-4 shadow-sm border border-gray-100 dark:border-gray-800 relative overflow-hidden transition-colors group cursor-pointer hover:border-gray-200 dark:hover:border-gray-700"
+    >
        {/* Header */}
        <div className="flex justify-between items-start mb-6">
           <div className="flex items-center gap-3">
@@ -94,7 +105,10 @@ const CreditCardDisplay: React.FC<CreditCardDisplayProps> = ({
                </div>
              ) : (
                <button 
-                 onClick={onPayInvoice}
+                 onClick={(e) => {
+                   e.stopPropagation();
+                   onPayInvoice?.();
+                 }}
                  className="bg-green-500 hover:bg-green-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
                >
                  Marcar como paga

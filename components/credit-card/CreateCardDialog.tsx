@@ -1,7 +1,8 @@
 
 import React, { useState } from 'react';
 import { X, CreditCard as CardIcon, ChevronRight, ArrowLeft, Building2 } from 'lucide-react';
-import { MastercardIcon, VisaIcon, EloIcon, AmexIcon, HipercardIcon, OtherIcon } from './BrandIcons';
+import { CARD_BRANDS, getBrandIcon } from './BrandIcons';
+import { AccountAvatar } from '../transaction/BankIcons';
 import { useAccounts } from '../../context/AccountContext';
 import { formatCurrencyInput } from '../../utils/transactionUtils';
 
@@ -11,14 +12,11 @@ interface CreateCardDialogProps {
   onSubmit: (data: { description: string; brand: string; limit: string; closingDay: number; dueDay: number; accountId?: string }) => void;
 }
 
-const BRANDS = [
-  { id: 'mastercard', name: 'Mastercard', icon: <MastercardIcon /> },
-  { id: 'visa', name: 'Visa', icon: <VisaIcon /> },
-  { id: 'elo', name: 'Elo', icon: <EloIcon /> },
-  { id: 'amex', name: 'American Express', icon: <AmexIcon /> },
-  { id: 'hipercard', name: 'Hipercard', icon: <HipercardIcon /> },
-  { id: 'other', name: 'Outra', icon: <OtherIcon /> },
-];
+const BRANDS = CARD_BRANDS.map(b => ({
+  id: b.id,
+  name: b.name,
+  icon: getBrandIcon(b.id, 36)
+}));
 
 const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange, onSubmit }) => {
   const { accounts } = useAccounts();
@@ -127,9 +125,15 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                   className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-primary/30 outline-none text-gray-900 dark:text-white flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="p-2 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-lg">
-                      <Building2 size={20} />
-                    </div>
+                    {selectedAccount ? (
+                      <div className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                        <AccountAvatar account={selectedAccount} size={36} shape="circulo" />
+                      </div>
+                    ) : (
+                      <div className="p-2 bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400 rounded-lg">
+                        <Building2 size={20} />
+                      </div>
+                    )}
                     <span className={`font-medium text-lg ${!selectedAccount ? 'text-gray-400' : ''}`}>
                       {selectedAccount ? selectedAccount.name : 'Selecionar banco'}
                     </span>
@@ -277,11 +281,8 @@ const CreateCardDialog: React.FC<CreateCardDialogProps> = ({ open, onOpenChange,
                     }`}
                   >
                     <div className="flex items-center gap-4">
-                      <div 
-                        className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-                        style={{ backgroundColor: a.color || '#6b7280' }}
-                      >
-                        {a.name.charAt(0)}
+                      <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+                        <AccountAvatar account={a} size={40} shape="circulo" />
                       </div>
                       <span className="font-medium text-text-primary dark:text-white text-lg">{a.name}</span>
                     </div>

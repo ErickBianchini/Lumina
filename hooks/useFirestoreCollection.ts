@@ -22,9 +22,28 @@ export function useFirestoreCollection<T extends { id: string }>(
       // Logged out / local mode
       const stored = localStorage.getItem(storageKey);
       if (stored) {
-        try { setData(JSON.parse(stored)); } catch (e) {}
+        try {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setData(parsed);
+          } else if (initialDataFn) {
+            const initial = initialDataFn();
+            setData(initial);
+            localStorage.setItem(storageKey, JSON.stringify(initial));
+          } else {
+            setData([]);
+          }
+        } catch (e) {
+          if (initialDataFn) {
+            const initial = initialDataFn();
+            setData(initial);
+            localStorage.setItem(storageKey, JSON.stringify(initial));
+          }
+        }
       } else if (initialDataFn) {
-        setData(initialDataFn());
+        const initial = initialDataFn();
+        setData(initial);
+        localStorage.setItem(storageKey, JSON.stringify(initial));
       }
       setLoading(false);
       return;
@@ -34,13 +53,19 @@ export function useFirestoreCollection<T extends { id: string }>(
     const colRef = collection(db, path);
 
     const unsubscribe = onSnapshot(colRef, async (snapshot) => {
-      if (snapshot.empty && !localStorage.getItem(`${storageKey}_migrated_${user.uid}`)) {
-        // Migrate data
-        const stored = localStorage.getItem(storageKey);
+      if (snapshot.empty) {
+        // Seed initial data if remote collection is empty
         let itemsToMigrate: T[] = [];
+        const stored = localStorage.getItem(storageKey);
         if (stored) {
-          try { itemsToMigrate = JSON.parse(stored); } catch(e) {}
-        } else if (initialDataFn) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              itemsToMigrate = parsed;
+            }
+          } catch(e) {}
+        }
+        if (itemsToMigrate.length === 0 && initialDataFn) {
           itemsToMigrate = initialDataFn();
         }
 
@@ -54,6 +79,10 @@ export function useFirestoreCollection<T extends { id: string }>(
           try {
             await batch.commit();
             localStorage.setItem(`${storageKey}_migrated_${user.uid}`, 'true');
+            setData(itemsToMigrate);
+            localStorage.setItem(storageKey, JSON.stringify(itemsToMigrate));
+            setLoading(false);
+            return;
           } catch(e) { console.error("Migration error:", e); }
         } else {
           localStorage.setItem(`${storageKey}_migrated_${user.uid}`, 'true');

@@ -4,9 +4,10 @@ import { GroupedTransactions, Transaction, TransactionType } from '../../types';
 import { format, parseISO, isToday, isYesterday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Edit2, Trash2, FileText, X, Calendar, CreditCard, Tag, Clock } from 'lucide-react';
-import { getCategoryIcon, getCategoryColor, AVAILABLE_TAGS } from '../../utils/transactionUtils';
+import { getCategoryIcon, getCategoryColor, renderCategoryIcon, getCategoryIconName, AVAILABLE_TAGS } from '../../utils/transactionUtils';
 import { useAccounts } from '../../context/AccountContext';
 import { useCreditCards } from '../../context/CreditCardContext';
+import { useCategoryContext } from '../../context/CategoryContext';
 import ConfirmDialog from '../ConfirmDialog';
 
 interface TransactionListProps {
@@ -22,6 +23,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
 }) => {
   const { accounts } = useAccounts();
   const { creditCards } = useCreditCards();
+  const { customCategories } = useCategoryContext();
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [deleteTransactionId, setDeleteTransactionId] = useState<string | null>(null);
 
@@ -68,6 +70,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
                 const account = getAccount(item.accountId);
                 const creditCard = getCreditCard(item.creditCardId);
                 const tagData = AVAILABLE_TAGS.find(t => t.name === item.tag);
+                const customCat = customCategories.find(c => c.name === item.category);
                 
                 return (
                   <div 
@@ -78,8 +81,13 @@ const TransactionList: React.FC<TransactionListProps> = ({
                     <div className="flex items-center gap-4">
                       {/* Icon Container with Tag Overlay */}
                       <div className="relative">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${getCategoryColor(item.category)}`}>
-                          {getCategoryIcon(item.category)}
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center ${customCat?.color ? '' : getCategoryColor(item.category)}`}
+                          style={customCat?.color ? { backgroundColor: `${customCat.color}33`, color: customCat.color } : undefined}
+                        >
+                          {customCat?.icon
+                            ? renderCategoryIcon(customCat.icon, '', 18)
+                            : getCategoryIcon(item.category)}
                         </div>
                         
                         {/* Tag Badge */}
@@ -189,9 +197,19 @@ const TransactionList: React.FC<TransactionListProps> = ({
                </button>
 
                <div className="flex flex-col items-center text-center mt-2">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 ${getCategoryColor(selectedTransaction.category)} bg-opacity-20`}>
-                    {getCategoryIcon(selectedTransaction.category)}
-                  </div>
+                  {(() => {
+                    const selectedCustomCat = customCategories.find(c => c.name === selectedTransaction.category);
+                    return (
+                      <div
+                        className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 ${selectedCustomCat?.color ? '' : `${getCategoryColor(selectedTransaction.category)} bg-opacity-20`}`}
+                        style={selectedCustomCat?.color ? { backgroundColor: `${selectedCustomCat.color}33`, color: selectedCustomCat.color } : undefined}
+                      >
+                        {selectedCustomCat?.icon
+                          ? renderCategoryIcon(selectedCustomCat.icon, '', 24)
+                          : renderCategoryIcon(getCategoryIconName(selectedTransaction.category), '', 24)}
+                      </div>
+                    );
+                  })()}
                   
                   <h2 className="text-lg font-semibold text-text-primary dark:text-text-primary-dark mb-1">
                     {selectedTransaction.description}

@@ -6,6 +6,7 @@ import { TransactionsProvider, useTransactions } from './hooks/useTransactions';
 import Menu from './components/Menu';
 import Calendar from './components/Calendar';
 import Cards from './components/Cards';
+import CardInvoiceDetails from './components/credit-card/CardInvoiceDetails';
 import Home from './components/Home';
 import Terms from './components/Terms';
 import Help from './components/Help';
@@ -76,6 +77,7 @@ const ProtectedAppRoutes = () => (
         <Route path="/menu" element={<Menu />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/cards" element={<Cards />} />
+        <Route path="/cards/:cardId" element={<CardInvoiceDetails />} />
         <Route path="/accounts" element={<Accounts />} />
         <Route path="/accounts/:accountId" element={<AccountDetails />} />
         <Route path="/accounts/:accountId/balance" element={<AccountBalanceDetails />} />

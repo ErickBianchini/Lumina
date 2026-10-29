@@ -21,7 +21,7 @@ format, parseISO, isSameMonth, startOfMonth, endOfMonth, startOfWeek, endOfWeek,
 import {
 ptBR } from 'date-fns/locale';
 import {
-useNavigate } from 'react-router-dom';
+useNavigate, useLocation } from 'react-router-dom';
 import {
 getCategoryColor, renderCategoryIcon, getCategoryIconName, AVAILABLE_TAGS, getCurrentInvoiceMonth, formatCurrencyInput } from '../utils/transactionUtils';
 import {
@@ -47,6 +47,7 @@ const generateInvoiceMonths = () => {
 
 const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction, initialDate }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { handleAddTransaction, handleEditTransaction, setTransactionType } = useTransactions();
   const { accounts, updateAccountBalance } = useAccounts();
   const { creditCards, updateCreditCardValue } = useCreditCards();
@@ -101,13 +102,23 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
     } else {
       if (accounts.length > 0) setAccountId(accounts[0].id);
       if (creditCards.length > 0) {
-        setCreditCardId(creditCards[0].id);
+        const cardMatch = location.pathname.match(/^\/cards\/([^/]+)/);
+        const routeCardId = cardMatch?.[1];
+        const foundRouteCard = routeCardId ? creditCards.find(c => c.id === routeCardId) : undefined;
+        setCreditCardId(foundRouteCard ? foundRouteCard.id : creditCards[0].id);
       }
     }
-  }, [editTransaction, accounts, creditCards]);
+  }, [editTransaction, accounts, creditCards, location.pathname]);
 
   useEffect(() => {
     if (!editTransaction && currentType === TransactionType.CREDIT_CARD_EXPENSE && creditCardId) {
+      const searchParams = new URLSearchParams(location.search);
+      const monthFromUrl = searchParams.get('month');
+      const cardMatch = location.pathname.match(/^\/cards\/([^/]+)/);
+      if (cardMatch?.[1] === creditCardId && monthFromUrl) {
+        setInvoiceMonth(monthFromUrl);
+        return;
+      }
       const card = creditCards.find(c => c.id === creditCardId);
       if (card) {
         setInvoiceMonth(getCurrentInvoiceMonth(card.closingDay));
@@ -115,7 +126,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
     } else if (!editTransaction && !invoiceMonth) {
       setInvoiceMonth(format(new Date(), 'yyyy-MM'));
     }
-  }, [creditCardId, currentType, creditCards, editTransaction]);
+  }, [creditCardId, currentType, creditCards, editTransaction, location.pathname, location.search]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,8 +208,8 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
         showToast('Nova movimentação adicionada!', 'success');
       }
 
-      if (currentType === TransactionType.CREDIT_CARD_EXPENSE) {
-        navigate('/cards');
+      if (currentType === TransactionType.CREDIT_CARD_EXPENSE && !location.pathname.startsWith('/cards/')) {
+        navigate(`/cards/${creditCardId}?month=${invoiceMonth}`);
       }
     } catch (err) {
       console.error('Error saving transaction:', err);
@@ -282,13 +293,13 @@ const TransactionForm: React.FC<TransactionFormProps> = ({ type, editTransaction
              Valor da {currentType === TransactionType.INCOME ? 'Receita' : currentType === TransactionType.EXPENSE ? 'Despesa' : 'Transferência'}
           </p>
           <div className="flex items-center justify-center w-full">
-            <span className={`text-4xl font-bold mr-3 ${getAmountColor()}`}>R$</span>
+            <span className={`text-2xl sm:text-3xl font-bold mr-2.5 ${getAmountColor()}`}>R$</span>
             <input
               type="text"
               value={amount}
               onChange={(e) => setAmount(formatCurrencyInput(e.target.value))}
               placeholder="0,00"
-              className={`w-full max-w-[200px] bg-transparent text-6xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300`}
+              className={`w-full max-w-[200px] bg-transparent text-4xl sm:text-5xl font-bold ${amount ? getAmountColor() : 'text-gray-400 dark:text-text-secondary-dark/60'} focus:outline-none placeholder-gray-400 dark:placeholder-text-secondary-dark/60 text-center transition-colors duration-300`}
             />
           </div>
         </div>

@@ -125,7 +125,7 @@ export interface AccountAvatarProps {
   };
   size?: number;
   className?: string;
-  shape?: 'circulo' | 'quadrado';
+  shape?: 'circulo' | 'quadrado' | 'sem';
 }
 
 export const AccountAvatar: React.FC<AccountAvatarProps> = ({
@@ -135,19 +135,20 @@ export const AccountAvatar: React.FC<AccountAvatarProps> = ({
   shape = 'circulo'
 }) => {
   const { name, photoUrl, color } = account;
+  const roundedClass = shape === 'circulo' ? 'rounded-full' : shape === 'quadrado' ? 'rounded-md' : 'rounded-none';
 
   if (photoUrl && photoUrl.startsWith('bank:')) {
     const bankId = photoUrl.replace('bank:', '');
     return (
-      <div className={`w-full h-full flex items-center justify-center overflow-hidden ${shape === 'circulo' ? 'rounded-full' : 'rounded-2xl'} ${className}`}>
-        <BankLogo bankId={bankId} size={size} format={shape} className="w-full h-full" />
+      <div className={`w-full h-full flex items-center justify-center overflow-hidden ${roundedClass} ${className}`}>
+        <BankLogo bankId={bankId} size={size} format={shape === 'sem' ? 'sem' : shape === 'quadrado' ? 'quadrado' : 'circulo'} className="w-full h-full" />
       </div>
     );
   }
 
   if (photoUrl && (photoUrl.startsWith('http') || photoUrl.startsWith('data:') || photoUrl.startsWith('blob:'))) {
     return (
-      <div className={`w-full h-full overflow-hidden ${shape === 'circulo' ? 'rounded-full' : 'rounded-2xl'} ${className}`}>
+      <div className={`w-full h-full overflow-hidden ${roundedClass} ${className}`}>
         <img src={photoUrl} alt={name} className="w-full h-full object-cover" />
       </div>
     );
@@ -157,8 +158,8 @@ export const AccountAvatar: React.FC<AccountAvatarProps> = ({
   const initials = name ? (name.length > 2 ? name.substring(0, 2).toUpperCase() : name.toUpperCase()) : 'CO';
   return (
     <div 
-      className={`w-full h-full flex items-center justify-center font-bold text-white shadow-sm ${shape === 'circulo' ? 'rounded-full' : 'rounded-2xl'} ${className}`}
-      style={{ backgroundColor: color || '#6b7280', fontSize: Math.max(12, Math.round(size * 0.35)) }}
+      className={`w-full h-full flex items-center justify-center font-bold text-white shadow-sm ${roundedClass} ${className}`}
+      style={{ backgroundColor: color || '#6b7280', fontSize: Math.max(10, Math.round(size * 0.35)) }}
     >
       {initials}
     </div>
